@@ -1,3 +1,7 @@
+# yudao-yuxi-cloud
+
+基于芋道 Cloud 的 Java 业务后端，负责租户权限、业务事务及 Yuxi 接入。
+
 <p align="center">
  <img src="https://img.shields.io/badge/Spring%20Cloud-2025.0.1-blue.svg" alt="Coverage Status">
  <img src="https://img.shields.io/badge/Spring%20Boot-3.5.15-blue.svg" alt="Downloads">

@@ -185,17 +185,30 @@ spring:
                 - Path=/admin-api/crm/**
               filters:
                 - RewritePath=/admin-api/crm/v3/api-docs, /v3/api-docs # 配置，保证转发到 /v3/api-docs
-            ## ai-server 服务
+            ## 员工 AI 创作与已授权的接口文档
+            - id: ai-platform-creation-api
+              uri: grayLb://ai-platform-server
+              predicates:
+                - Path=/admin-api/ai-platform/creation/**,/admin-api/ai-platform/reviews,/admin-api/ai-platform/reviews/**,/admin-api/ai-platform/v3/api-docs
+              filters:
+                - RewritePath=/admin-api/ai-platform/v3/api-docs, /v3/api-docs
+            - id: ragflow-admin-api
+              uri: grayLb://ragflow-server
+              predicates:
+                - Path=/admin-api/ragflow/**
+                - LegacyAi=${YUDAO_LEGACY_AI_ROUTES:false}
             - id: ai-admin-api # 路由的编号
               uri: grayLb://ai-server
               predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
                 - Path=/admin-api/ai1/**
+                - LegacyAi=${YUDAO_LEGACY_AI_ROUTES:false}
               filters:
                 - RewritePath=/admin-api/ai1/v3/api-docs, /v3/api-docs # 配置，保证转发到 /v3/api-docs
             - id: ai-mcp-server # 路由的编号（MCP Server）
               uri: grayLb://ai-server
               predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
                 - Path=/sse, /mcp/message
+                - LegacyAi=${YUDAO_LEGACY_AI_ROUTES:false}
             ## iot-server 服务
             - id: iot-admin-api # 路由的编号
               uri: grayLb://iot-server
@@ -305,9 +318,9 @@ knife4j:
       - name: crm-server
         service-name: crm-server
         url: /admin-api/crm/v3/api-docs
-      - name: ai-server
-        service-name: ai-server
-        url: /admin-api/ai1/v3/api-docs
+      - name: ${YUDAO_AI_DOCS_SERVICE:ai-platform-server}
+        service-name: ${YUDAO_AI_DOCS_SERVICE:ai-platform-server}
+        url: ${YUDAO_AI_DOCS_PATH:/admin-api/ai-platform/v3/api-docs}
       - name: iot-server
         service-name: iot-server
         url: /admin-api/iot/v3/api-docs

@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: ai-platform-server
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+  config:
+    import: optional:nacos:${spring.application.name}.yaml
+  servlet:
+    multipart:
+      max-file-size: 16MB
+      max-request-size: 17MB
+server:
+  port: 48125
+knife4j:
+  enable: true
+yudao:
+  info:
+    version: 1.0.0
+    base-package: cn.iocoder.yudao.module.aiplatform
+  web:
+    admin-ui:
+      url: ${YUDAO_ADMIN_UI_URL:http://localhost:80}
+  security:
+    mock-enable: false
+  swagger:
+    title: Yuxi 单引擎创作坊
+    description: 租户创作与个人作品接口
+    version: ${yudao.info.version}
+  ai-workshop:
+    base-url: ${YUXI_BASE_URL:http://localhost:5050}
+    tenants: {}
