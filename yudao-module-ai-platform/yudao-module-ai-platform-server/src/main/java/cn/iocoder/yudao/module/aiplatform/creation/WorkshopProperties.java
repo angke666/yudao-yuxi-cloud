@@ -40,9 +40,19 @@ public class WorkshopProperties {
         @NotBlank private String appId;
         private Map<Kind, @Pattern(regexp = "[a-zA-Z0-9_-]{1,64}") String> agents = new LinkedHashMap<>();
 
+        private Map<@Pattern(regexp = "[a-z][a-z0-9-]{0,47}") String,
+                    @Pattern(regexp = "[a-zA-Z0-9_-]{1,64}") String> assistants = new LinkedHashMap<>();
+
+        @AssertTrue(message = "对话助手须独立绑定有效的引擎资源")
+        public boolean isValidAssistants() {
+            return assistants != null && !assistants.containsValue(null)
+                    && new HashSet<>(assistants.values()).size() == assistants.size()
+                    && agents != null && java.util.Collections.disjoint(agents.values(), assistants.values());
+        }
+
         @AssertTrue(message = "所有已启用创作类型须分别绑定一个助手")
         public boolean isValidAgents() {
-            return agents != null && !agents.isEmpty() && !agents.containsValue(null)
+            return agents != null && (!agents.isEmpty() || (assistants != null && !assistants.isEmpty())) && !agents.containsValue(null)
                     && new HashSet<>(agents.values()).size() == agents.size();
         }
     }

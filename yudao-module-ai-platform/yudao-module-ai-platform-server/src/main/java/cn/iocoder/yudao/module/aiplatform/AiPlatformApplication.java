@@ -23,6 +23,7 @@ public class AiPlatformApplication {
                             rules) {
                 rules.requestMatchers(
                                 buildAdminApi("/ai-platform/creation/**"),
+                                buildAdminApi("/ai-platform/assistants/**"),
                                 buildAdminApi("/ai-platform/reviews"),
                                 buildAdminApi("/ai-platform/reviews/**"))
                         .authenticated();
