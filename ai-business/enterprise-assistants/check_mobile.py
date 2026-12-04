@@ -11,6 +11,7 @@ def main():
     p.add_argument("--portal",required=True)
     p.add_argument("--accounts",required=True,type=Path)
     p.add_argument("--chromium")
+    p.add_argument("--screenshot", type=Path, help="Save a fixture-only mobile preview after the second answer")
     args=p.parse_args()
     account=json.loads(args.accounts.read_text())["a-staff"]
     base=args.portal.rstrip("/")
@@ -35,6 +36,8 @@ def main():
         expect(page.locator("article.assistant").nth(1)).to_contain_text("PX-618",timeout=150000)
         sid=page.locator("select").nth(1).input_value()
         assert sid and page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
+        if args.screenshot:
+            page.locator("main.assistant-page").screenshot(path=str(args.screenshot), animations="disabled")
         page.goto(base+"/ai-workshop/assistants")
         page.locator("select").nth(1).select_option(sid)
         expect(page.locator("article.assistant").nth(1)).to_contain_text("PX-618",timeout=10000)

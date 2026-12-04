@@ -28,4 +28,4 @@ python3 workspace/checkout.py
 
 移动 H5 面向已登录的芋道员工，聊天示例使用轮询更新。公开客户渠道、匿名访客、原生 App、微信小程序和真人客服转接需要对应的身份和渠道适配。合成测试、桌面浏览器的触屏视口验收不能代替企业真实资料、真机兼容和生产容量验收。
 
-[固定提交清单](workspace/repositories.json) · [发布验证记录](VALIDATION.md)
+[查看手机对话实测截图](evidence/mobile.png) · [固定提交清单](workspace/repositories.json) · [发布验证记录](VALIDATION.md)
