@@ -1,0 +1,20 @@
+[
+  {
+    "path": "yudao-yuxi-cloud",
+    "upstream": "https://github.com/angke666/yudao-yuxi-cloud.git",
+    "base": "6a89d31639f28273a5593621098fad401ab2cc91",
+    "revision": "6a89d31639f28273a5593621098fad401ab2cc91"
+  },
+  {
+    "path": "yudao-yuxi-admin-vue3",
+    "upstream": "https://github.com/angke666/yudao-yuxi-admin-vue3.git",
+    "base": "295b5ca5f838e9139cd845ef060ba0c942d0bc88",
+    "revision": "295b5ca5f838e9139cd845ef060ba0c942d0bc88"
+  },
+  {
+    "path": "yudao-yuxi-agent-python",
+    "upstream": "https://github.com/angke666/yudao-yuxi-agent-python.git",
+    "base": "08b504561f342be42fa50a7e62d0d27194c43f02",
+    "revision": "08b504561f342be42fa50a7e62d0d27194c43f02"
+  }
+]

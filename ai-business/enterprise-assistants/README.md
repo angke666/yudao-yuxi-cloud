@@ -1,0 +1,58 @@
+# 企业客服、内部服务台与移动 H5
+
+员工使用芋道租户账号进入「AI 创作 → 企业助手」，或在手机浏览器打开同域 `/m/agent`。两端使用同一组件、同一员工身份和聊天 API。发布脚本内置 `support`（客服）与可选的 `helpdesk`（内部服务台）两种只读模板。部署者提供本企业核准的简短 FAQ，模板没有预装客户数据。聊天会话和上下文保存在 Yuxi。
+
+## 开通
+
+1. 部署本集成版本的芋道网关、ai-platform-server、System、Vue 前端与 Yuxi API/worker。每家租户准备独立的 Yuxi APP 与绑定该 APP 的 agents Key。
+2. 以该 Key 所属维护者的 Yuxi 管理 Token 发布受限共享的 Agent。以下命令使用本机文件，Token 留在部署者环境中。不同版本使用不同前缀。
+
+```sh
+python3 ai-business/enterprise-assistants/publish.py \
+  --url "$YUXI_URL" --token-file "$OWNER_TOKEN_FILE" --model "$YUXI_MODEL_ID" \
+  --prefix team-a-v1 --faq company-faq.txt --internal-faq it-faq.txt
+```
+
+3. 将返回的 slug 登记在 Java 服务端的租户配置中。例如：
+
+```yaml
+yudao:
+  ai-workshop:
+    base-url: ${YUXI_BASE_URL}
+    tenants:
+      101:
+        app-id: ${TEAM_A_APP_ID}
+        app-key: ${TEAM_A_APP_KEY}
+        assistants:
+          support: team-a-v1-support
+          helpdesk: team-a-v1-helpdesk
+```
+
+4. 在 System 库中先执行 `sql/mysql/ai-platform-creation-menu.sql`，再执行 `sql/mysql/ai-platform-assistant-menu.sql`。给员工角色及其租户套餐授予目录和 `ai-platform:assistant:use`。手机端与后台均受服务端权限约束。
+
+## 客户端契约
+
+前缀为 `/admin-api/ai-platform/assistants`，采用芋道员工登录凭据。服务端选择 APP、最终用户及允许的 Agent。自建客户端可使用与示例相同的 TypeScript API，路径为 `src/api/ai-platform/assistant`。
+
+| 操作 | 行为 |
+| --- | --- |
+| GET /catalog | 当前租户配置的助手代号。首次使用、每次读取和发消息时还核对真实 Agent 可见性。 |
+| GET /{code}/sessions | 该员工在这个助手下最近 30 个会话。 |
+| POST /{code}/sessions | 传入 text 和 UUID Idempotency-Key，创建会话并发出首条消息。 |
+| POST /{code}/sessions/{id}/messages | 用相同格式继续同一会话。网络请求未获确认时重试同一个键。 |
+| GET /{code}/sessions/{id} | 返回状态及最近 100 个公开条目中的用户和助手正文。hasEarlier 表示更早条目存在。客户端不接收原始工具输入输出。 |
+
+此版 H5 通过轮询读取新回复。员工客服、获准使用工具的合同审核、流式创作分别有独立的端到端验证。客服模板只读 FAQ，不执行退款、人工转接或建单。会员、匿名访客、微信小程序及原生 App 需要各自的身份与渠道实现。
+
+## 本机运行验证
+
+`check_chat.py` 验证两家合成企业使用各自的 FAQ，第一家的内部服务台复用同一接口，多轮记忆、重试幂等，以及跨租户、跨员工和跨助手的拒读。需要 httpx、服务端开通及四个测试账号。合成测试中两家企业分别使用售后编号 AC-731、BX-509，内部设备报修使用 IT-826。
+
+`check_mobile.py` 使用 Playwright 的 390 × 844 触屏视口，从员工登录、手机提问、连续追问到桌面后台读取同一会话。测试数据不包含真实客户信息。物理真机、弱网、长文档检索及生产流量需另行验证。
+
+复验时设置 `PORTAL_URL` 为网页同域地址（不含 /admin-api），`TEST_ACCOUNTS` 为私有 JSON 文件。测试账号键为 a-staff、a-studio、a-operator、b-staff，每条包含 tenant（名称）、tenantId、username 和 password。a-studio 是与 a-staff 同租户、有助手权限的另一员工，a-operator 没有助手权限。B 只开通 support。使用者可用自己的合成材料、账号和断言替换示例。
+
+```sh
+python3 ai-business/enterprise-assistants/check_chat.py
+python3 ai-business/enterprise-assistants/check_mobile.py --portal "$PORTAL_URL" --accounts "$TEST_ACCOUNTS"
+```
