@@ -22,7 +22,7 @@ Java 后端就在当前仓库，运行本目录 ai-business 下的程序时先�
 ## 使用入口
 
 - **完整原生工作台**复用 Yuxi Vue 页面，桌面从芋道菜单进入，移动浏览器使用 `/m/workbench`。模型选择、原生对话、知识管理、工具和用量访问受角色及引擎资源约束。[部署及权限](ai-business/native-studio/README.md)
-- **轻量客服**使用 `/m/agent`，可切换获准的企业客服与内部服务台、多轮问答、读取历史，以及选择管理员为该助手开通的模型。[Agent 配置](ai-business/enterprise-assistants/README.md)
+- **轻量客服**使用 `/m/agent`，可切换获准的企业客服与内部服务台、多轮问答、流式输出、工具卡、人工审批，以及选择管理员为该助手开通的模型。[Agent 配置](ai-business/enterprise-assistants/README.md)
 - **基础移动 App 与小程序**使用单独的 uni-app 界面，保留芋道登录与租户边界，复用轻量助手 API。[移动工程与构建方法](https://github.com/angke666/yudao-yuxi-admin-vue3/tree/main/mobile)
 - **合同审核**实际查询登记簿 MCP 与授权知识库，人工确认和工单在同一数据库事务提交。[合同接入](ai-business/contract-review/README.md)
 - **员工创作坊**支持写作、翻译和思维导图的流式生成、历史与导出。[部署说明](ai-business/creation/README.md)

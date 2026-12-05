@@ -9,6 +9,13 @@ import cn.iocoder.yudao.module.aiplatform.creation.WorkshopProperties.Actor;
 import cn.iocoder.yudao.module.aiplatform.creation.YuxiSessions;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.core.task.TaskRejectedException;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +29,14 @@ public class AssistantController {
     private final WorkshopProperties settings;
     private final YuxiSessions engine;
 
-    public AssistantController(WorkshopProperties settings, YuxiSessions engine) {
+    private final ObjectMapper json;
+
+    private final ThreadPoolTaskExecutor streams;
+
+    public AssistantController(WorkshopProperties settings, YuxiSessions engine, ObjectMapper json,
+            @Qualifier("assistantStreamExecutor") ThreadPoolTaskExecutor streams) {
+        this.streams = streams;
+        this.json = json;
         this.settings = settings;
         this.engine = engine;
     }
@@ -39,7 +53,13 @@ public class AssistantController {
 
     public record Message(String id, String role, String text) {}
 
-    public record History(List<Message> messages, String status, boolean hasEarlier) {}
+    public record Tool(String id, String name, String status, Map<String, String> result) {}
+    public record ReviewCall(String id, String name, Map<String, String> fields, List<String> choices) {}
+    public record Approval(String turnId, String waitpointId, List<ReviewCall> calls) {}
+    public record History(List<Message> messages, String status, boolean hasEarlier, List<Tool> tools, Approval approval) {}
+    public record Decision(String callId, String decision) {}
+    public record Review(String turnId, String waitpointId, List<Decision> decisions) {}
+    public record Subscription(String cursor) {}
 
     @GetMapping("/catalog")
     public CommonResult<List<String>> catalog() {
@@ -148,10 +168,20 @@ public class AssistantController {
     public CommonResult<History> history(@PathVariable String code, @PathVariable UUID id) {
         Actor actor = settings.currentActor();
         JsonNode session = own(actor, code, id);
+        return success(history(actor, id, session));
+    }
+
+    private History history(Actor actor, UUID id, JsonNode session) {
         JsonNode page =
                 engine.request(actor, "GET", "/" + id + "/items?limit=100&order=desc", null, null);
         List<Message> rows = new ArrayList<>();
-        for (JsonNode item : page.path("data")) {
+        List<JsonNode> items = new ArrayList<>();
+        page.path("data").forEach(items::add);
+        Collections.reverse(items);
+        Map<String, Tool> tools = new LinkedHashMap<>();
+        for (JsonNode item : items) {
+            Tool tool = tool(actor, item, tools);
+            if (tool != null) tools.put(tool.id(), tool);
             String role = item.path("role").asText();
             if (!item.path("type").asText().equals("message")
                     || !Set.of("user", "assistant").contains(role)) continue;
@@ -162,9 +192,194 @@ public class AssistantController {
                     text.append(part.path("text").asText(""));
             if (!text.isEmpty()) rows.add(new Message(item.path("id").asText(), role, text.toString()));
         }
-        Collections.reverse(rows);
-        return success(
-                new History(
-                        rows, session.path("status").asText(), page.path("has_more").asBoolean()));
+        return new History(rows, session.path("status").asText(), page.path("has_more").asBoolean(),
+                List.copyOf(tools.values()), approval(actor, session));
+    }
+
+    // Only explicitly published scalar fields can be displayed by employee clients.
+    private Map<String, String> fields(JsonNode source, Set<String> allowed) {
+        Map<String, String> fields = new LinkedHashMap<>();
+        for (String field : allowed) {
+            JsonNode value = source.path(field);
+            if (value.isValueNode() && !value.isNull() && value.asText().length() <= 2000)
+                fields.put(field, value.asText());
+        }
+        return fields;
+    }
+
+    private Tool tool(Actor actor, JsonNode item, Map<String, Tool> known) {
+        String type = item.path("type").asText();
+        String id = ("function_call_output".equals(type) ? item.path("yuxi").path("call_item_id") : item.path("id")).asText();
+        if (id.isEmpty()) return null;
+        Tool previous = known.get(id);
+        if ("function_call".equals(type))
+            return new Tool(id, item.path("name").asText(), item.path("status").asText(),
+                    previous == null ? Map.of() : previous.result());
+        if (!"function_call_output".equals(type)) return null;
+        String name = previous == null ? "" : previous.name();
+        JsonNode output = item.path("output");
+        var published = actor.binding().getToolResultFields().getOrDefault(name, Set.of());
+        if (!published.isEmpty() && output.isTextual() && output.textValue().length() <= 65536) {
+            try { output = json.readTree(output.textValue()); }
+            catch (IOException ignored) { return new Tool(id, name, item.path("status").asText(), Map.of()); }
+        }
+        return new Tool(id, name, item.path("status").asText(), output == null ? Map.of() : fields(output, published));
+    }
+
+    private Approval approval(Actor actor, JsonNode session) {
+        JsonNode turn = session.path("yuxi").path("current_turn");
+        JsonNode point = turn.path("waitpoint");
+        if (!"requires_action".equals(session.path("status").asText()) ||
+                !"approval".equals(point.path("kind").asText())) return null;
+        List<ReviewCall> calls = new ArrayList<>();
+        for (JsonNode call : point.path("calls")) {
+            String name = call.path("name").asText();
+            JsonNode args = call.path("args");
+            var values = fields(args, actor.binding().getToolReviewFields().getOrDefault(name, Set.of()));
+            List<String> choices = new ArrayList<>();
+            for (JsonNode option : call.path("allowed_decisions")) {
+                String choice = option.asText();
+                if ("reject".equals(choice) || ("approve".equals(choice) && args.isObject() && values.size() == args.size()))
+                    choices.add(choice);
+            }
+            calls.add(new ReviewCall(call.path("call_id").asText(), name, values, choices));
+        }
+        return new Approval(turn.path("id").asText(), point.path("id").asText(), calls);
+    }
+
+    @PostMapping("/{code}/sessions/{id}/approval")
+    public CommonResult<Boolean> decide(@PathVariable String code, @PathVariable UUID id,
+            @RequestHeader("Idempotency-Key") UUID key, @RequestBody Review review) {
+        Actor actor = settings.currentActor();
+        JsonNode session = own(actor, code, id);
+        if (review.decisions() == null || review.decisions().isEmpty() || review.decisions().size() > 100)
+            throw new ServiceException(400, "请选择每个工具的处理方式");
+        Approval pending = approval(actor, session);
+        List<Map<String,String>> decisions = new ArrayList<>();
+        for (Decision decision : review.decisions()) {
+            if (decision == null || decision.callId() == null ||
+                    !("approve".equals(decision.decision()) || "reject".equals(decision.decision())))
+                throw new ServiceException(400, "无效的审批决定");
+            decisions.add(Map.of("call_id", decision.callId(), "decision", decision.decision()));
+        }
+        if (review.turnId() == null || review.waitpointId() == null) throw new ServiceException(400, "缺少等待点");
+        if (pending != null && pending.waitpointId().equals(review.waitpointId())) {
+            if (!pending.turnId().equals(review.turnId()) || pending.calls().size() != decisions.size())
+                throw new ServiceException(409, "待确认操作已变化");
+            for (int i = 0; i < pending.calls().size(); i++) {
+                ReviewCall call = pending.calls().get(i);
+                Decision decision = review.decisions().get(i);
+                if (!call.id().equals(decision.callId()) || !call.choices().contains(decision.decision()))
+                    throw new ServiceException(403, "该操作未开放此决定");
+            }
+        } else {
+            // Do not forward a guessed future point which this caller has never reviewed.
+            throw new ServiceException(409, "待确认操作已变化，请刷新会话");
+        }
+        var event = Map.of("type", "yuxi.session.input.resume", "turn_id", review.turnId(),
+                "waitpoint_id", review.waitpointId(), "response", Map.of("type", "approval", "decisions", decisions));
+        engine.request(actor, "POST", "/" + id + "/events", Map.of("events", List.of(event)), "chat-review-" + key);
+        return success(true);
+    }
+
+    // POST allows the same read-only subscription through Yudao's authenticated uni-app SSE transport.
+    @PostMapping("/{code}/sessions/{id}/events")
+    public void events(@PathVariable String code, @PathVariable UUID id, @RequestBody Subscription request,
+            HttpServletRequest servletRequest, HttpServletResponse response) throws IOException {
+        Actor actor = settings.currentActor();
+        JsonNode session = own(actor, code, id);
+        String cursor = request.cursor();
+        if (cursor != null && (cursor.length() > 150 || !cursor.matches("[0-9.\\-]+")))
+            throw new ServiceException(400, "事件游标无效");
+        var async = servletRequest.startAsync();
+        async.setTimeout(100000L);
+        try {
+            streams.execute(() -> {
+                try {
+                    stream(actor, code, id, session, cursor, response);
+                } catch (ServiceException failure) {
+                    streamError(response, failure.getCode(), failure.getMessage());
+                } catch (IOException failure) {
+                    if (!response.isCommitted()) streamError(response, 502, "事件连接暂不可用");
+                } finally {
+                    async.complete();
+                }
+            });
+        } catch (TaskRejectedException busy) {
+            streamError(response, 503, "会话订阅繁忙，请稍后重试");
+            async.complete();
+        }
+    }
+
+    private void streamError(HttpServletResponse response, int code, String message) {
+        if (response.isCommitted()) return;
+        response.setContentType("application/json;charset=UTF-8");
+        try {
+            json.writeValue(response.getWriter(), CommonResult.error(code, message));
+        } catch (IOException clientLeft) {
+            // The client may already have closed its subscription.
+        }
+    }
+
+    private void stream(Actor actor, String code, UUID id, JsonNode session, String cursor, HttpServletResponse response)
+            throws IOException {
+        History initial = history(actor, id, session);
+        Map<String,Tool> known = new LinkedHashMap<>();
+        initial.tools().forEach(tool -> known.put(tool.id(), tool));
+        JsonNode current = session.path("yuxi").path("current_turn");
+        String baseline = current.path("current_run_id").asText("");
+        boolean[] reached = { cursor != null || baseline.isEmpty() };
+        boolean settled = Set.of("completed", "failed", "cancelled", "requires_action").contains(initial.status());
+        boolean initialConnection = cursor == null;
+        String start = initialConnection ? current.path("replay_cursor").asText(null) : cursor;
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(60);
+        engine.events(actor, "/" + id + "/events", start, () -> {
+            response.setContentType("text/event-stream;charset=UTF-8");
+            response.setHeader("Cache-Control", "no-store");
+            response.setHeader("X-Accel-Buffering", "no");
+            if (initialConnection) frame(response, "", "snapshot", initial);
+            else frame(response, "", "ready", Map.of());
+        }, (position, event) -> {
+            String type = event.path("type").asText();
+            String run = event.path("yuxi").path("run_id").asText("");
+            if (baseline.equals(run)) reached[0] = true;
+            if ("yuxi.session.heartbeat".equals(type)) {
+                frame(response, position, "heartbeat", Map.of());
+            } else if (reached[0]) {
+                boolean replaySettled = initialConnection && settled && baseline.equals(run) && !run.isEmpty();
+                switch (type) {
+                    case "agent.session.turn.output_text.delta" -> {
+                        if (!replaySettled) frame(response, position, "delta",
+                                Map.of("id", event.path("item_id").asText(), "text", event.path("delta").asText(), "run", run));
+                    }
+                    case "agent.session.turn.item.added", "agent.session.turn.item.done" -> {
+                        Tool tool = tool(actor, event.path("item"), known);
+                        if (tool != null && !replaySettled) {
+                            known.put(tool.id(), tool);
+                            frame(response, position, "tool", tool);
+                        }
+                    }
+                    case "agent.session.turn.in_progress", "agent.session.turn.completed", "agent.session.turn.failed",
+                            "agent.session.turn.cancelled", "yuxi.session.turn.waiting", "yuxi.session.resync" -> {
+                        History snapshot = history(actor, id, own(actor, code, id));
+                        snapshot.tools().forEach(tool -> known.put(tool.id(), tool));
+                        if ("yuxi.session.resync".equals(type))
+                            frame(response, "", "gap", Map.of("run", run));
+                        frame(response, position, "snapshot", snapshot);
+                    }
+                }
+            }
+            if (!reached[0] || System.nanoTime() < deadline) return true;
+            frame(response, position, "renew", Map.of());
+            return false;
+        });
+    }
+
+    private void frame(HttpServletResponse response, String cursor, String name, Object data) throws IOException {
+        var writer = response.getWriter();
+        if (!cursor.isEmpty()) writer.write("id: " + cursor + "\n");
+        writer.write("event: " + name + "\ndata: " + json.writeValueAsString(data) + "\n\n");
+        writer.flush();
+        if (writer.checkError()) throw new java.io.EOFException("Client disconnected");
     }
 }

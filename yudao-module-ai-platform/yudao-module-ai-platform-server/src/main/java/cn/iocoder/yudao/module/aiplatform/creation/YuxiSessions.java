@@ -65,6 +65,15 @@ public class YuxiSessions {
     }
 
     public void events(Actor actor, String path, String cursor, Subscriber subscriber) throws IOException {
+        events(actor, path, cursor, () -> {}, subscriber);
+    }
+
+    @FunctionalInterface
+    public interface Connected {
+        void accept() throws IOException;
+    }
+
+    public void events(Actor actor, String path, String cursor, Connected connected, Subscriber subscriber) throws IOException {
         HttpURLConnection connection = connect(actor, "GET", "/sessions" + path);
         try {
             connection.setRequestProperty("Accept", "text/event-stream");
@@ -72,6 +81,7 @@ public class YuxiSessions {
             check(actor, connection);
             if (connection.getContentType() == null || !connection.getContentType().startsWith("text/event-stream"))
                 throw new IOException("Unexpected Yuxi event response");
+            connected.accept();
             try (var in = new BufferedReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
                 String id = "";
                 StringBuilder data = new StringBuilder();

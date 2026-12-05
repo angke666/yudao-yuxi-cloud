@@ -47,6 +47,9 @@ public class WorkshopProperties {
         private Map<String, Map<@Pattern(regexp = "[a-zA-Z0-9_-]{1,48}") String, @NotBlank String>>
                 assistantModels = new LinkedHashMap<>();
 
+        private Map<String, java.util.Set<String>> toolReviewFields = new LinkedHashMap<>();
+        private Map<String, java.util.Set<String>> toolResultFields = new LinkedHashMap<>();
+
         @AssertTrue(message = "对话助手须独立绑定有效的引擎资源")
         public boolean isValidAssistants() {
             return assistants != null && !assistants.containsValue(null)
