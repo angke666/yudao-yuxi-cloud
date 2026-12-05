@@ -2,15 +2,15 @@
   {
     "path": "yudao-yuxi-admin-vue3",
     "upstream": "https://github.com/angke666/yudao-yuxi-admin-vue3.git",
-    "revision": "73ec71b8be8eb7b0dcc6331cccde2423e5d72917",
-    "base": "73ec71b8be8eb7b0dcc6331cccde2423e5d72917",
+    "revision": "9dbd9738c85d7a26de44d77200437bcd1610ec86",
+    "base": "9dbd9738c85d7a26de44d77200437bcd1610ec86",
     "branch": "main"
   },
   {
     "path": "yudao-yuxi-agent-python",
     "upstream": "https://github.com/angke666/yudao-yuxi-agent-python.git",
-    "revision": "1b61ab7005017030237c27e5ad2ad9275835b2f2",
-    "base": "1b61ab7005017030237c27e5ad2ad9275835b2f2",
+    "revision": "ac425f57c03d41045906b98e4061dd760a74da8f",
+    "base": "ac425f57c03d41045906b98e4061dd760a74da8f",
     "branch": "main"
   }
 ]

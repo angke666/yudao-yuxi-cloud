@@ -69,6 +69,22 @@ public class AssistantController {
                         .toList());
     }
 
+    public record CatalogEntry(String code, String name, String description) {}
+
+    @GetMapping("/catalog/entries")
+    public CommonResult<List<CatalogEntry>> entries() {
+        Actor actor = settings.currentActor();
+        var bySlug = new HashMap<String, JsonNode>();
+        for (JsonNode agent : engine.agentDirectory(actor)) bySlug.put(agent.path("id").asText(), agent);
+        List<CatalogEntry> result = new ArrayList<>();
+        new TreeMap<>(actor.binding().getAssistants()).forEach((code, slug) -> {
+            JsonNode visible = bySlug.get(slug);
+            if (visible != null) result.add(new CatalogEntry(code, visible.path("name").asText(code),
+                    visible.path("description").asText("")));
+        });
+        return success(result);
+    }
+
     private String allowed(Actor actor, String code) {
         String slug = actor.binding().getAssistants().get(code);
         if (slug == null) throw new ServiceException(403, "本租户未开通此助手");

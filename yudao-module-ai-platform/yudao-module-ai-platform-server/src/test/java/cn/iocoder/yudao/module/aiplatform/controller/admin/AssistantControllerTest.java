@@ -25,6 +25,10 @@ class AssistantControllerTest {
         tenant.setAssistants(Map.of("support", "support-v1"));
         settings.setBaseUrl(URI.create("http://localhost"));
         YuxiSessions engine = new YuxiSessions(settings, json) {
+            @Override public JsonNode agentDirectory(WorkshopProperties.Actor who) {
+                assertEquals(actor, who);
+                return reads.get("directory");
+            }
             @Override public void requireAgent(WorkshopProperties.Actor who, String slug) {
                 assertEquals(actor, who);
                 assertEquals("support-v1", slug);
@@ -36,6 +40,16 @@ class AssistantControllerTest {
             }
         };
         controller = new AssistantController(settings, engine, json, null);
+    }
+
+    @Test
+    void catalogEntriesIntersectVisibleDefinitionsWithTenantAliases() throws Exception {
+        tenant.setAssistants(Map.of("support", "support-v1", "retired", "gone"));
+        reads.put("directory", json.readTree("""
+                [{"id":"support-v1","name":"服务导航","description":"办事指南"},{"id":"other","name":"其他业务"}]
+                """));
+        assertEquals(List.of(new AssistantController.CatalogEntry("support", "服务导航", "办事指南")),
+                controller.entries().getData());
     }
 
     @Test

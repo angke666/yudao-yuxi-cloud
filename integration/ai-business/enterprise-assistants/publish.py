@@ -1,5 +1,7 @@
-"""Install tenant-owned read-only support and helpdesk Agents using a supplied company FAQ."""
+"""Publish tenant-owned Agent definitions from a business manifest or company FAQ."""
 import argparse
+import json
+import re
 from pathlib import Path
 import sys
 
@@ -21,14 +23,40 @@ def publish(url, token, prefix, model, faq, internal=None):
     return install(url, token, prefix, model, profiles)
 
 
+def publish_definition(url, token, prefix, model, definition):
+    """Publish one versioned business assistant with explicit resource choices."""
+    fields = {"tools", "mcps", "knowledges", "skills", "preload_skills"}
+    if not isinstance(definition, dict) or set(definition) - (fields | {"code", "name", "description", "system_prompt"}):
+        raise ValueError("Unknown business assistant field")
+    code = definition.get("code")
+    if not isinstance(code, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,47}", code) or len(prefix + "-" + code) > 64:
+        raise ValueError("Invalid assistant code or versioned slug length")
+    for key in ("name", "system_prompt"):
+        if not isinstance(definition.get(key), str) or not definition[key].strip():
+            raise ValueError("Missing " + key)
+    for key in fields:
+        values = definition.get(key, [])
+        if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
+            raise ValueError(key + " must be an explicit list of resource IDs")
+    return install(url, token, prefix, model, {code: definition})
+
+
 if __name__ == "__main__":
-    import json
     cli = argparse.ArgumentParser(description=__doc__)
     for arg in ("url", "prefix", "model"):
         cli.add_argument("--" + arg, required=True)
     cli.add_argument("--token-file", type=Path, required=True)
-    cli.add_argument("--faq", type=Path, required=True)
+    source = cli.add_mutually_exclusive_group(required=True)
+    source.add_argument("--faq", type=Path)
+    source.add_argument("--definition", type=Path, help="JSON business assistant definition")
     cli.add_argument("--internal-faq", type=Path)
     args = cli.parse_args()
-    print(json.dumps(publish(args.url, args.token_file.read_text().strip(), args.prefix, args.model,
-                             args.faq.read_text(), args.internal_faq.read_text() if args.internal_faq else None)))
+    token = args.token_file.read_text().strip()
+    if args.definition:
+        if args.internal_faq:
+            cli.error("--internal-faq requires --faq")
+        result = publish_definition(args.url, token, args.prefix, args.model, json.loads(args.definition.read_text()))
+    else:
+        result = publish(args.url, token, args.prefix, args.model, args.faq.read_text(),
+                         args.internal_faq.read_text() if args.internal_faq else None)
+    print(json.dumps(result))

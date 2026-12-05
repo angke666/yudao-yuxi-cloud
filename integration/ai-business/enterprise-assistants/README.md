@@ -36,6 +36,7 @@ yudao:
 
 | 操作 | 行为 |
 | --- | --- |
+| GET /catalog/entries | 取本租户绑定与当前引擎身份可见定义的交集，返回 code、name、description，网页与 App 直接使用引擎中的显示名。 |
 | GET /catalog | 当前租户配置的助手代号。首次使用、每次读取和发消息时还核对真实 Agent 可见性。 |
 | GET /{code}/sessions | 该员工在这个助手下最近 30 个会话。 |
 | POST /{code}/sessions | 传入 text 和 UUID Idempotency-Key，创建会话并发出首条消息。 |
@@ -83,3 +84,37 @@ yudao:
 配置示例定义员工可见范围。业务 Agent 需先在 Yuxi 注册工具并设置人工确认。每个调用只有在全部参数能完整展示、引擎也允许同意时才提供同意选项。未公布的字段、嵌套对象、过长值和原始工具输出保留在引擎侧。只有被授权的决定能通过服务端校验。每个 Java 实例的订阅并发上限可按部署资源配置；代理需逐帧转发 text/event-stream。
 
 使用 check_stream.py 的 --portal 和 --accounts 参数可以验收真实增量、断线恢复、员工角色及租户隔离。此测试使用上文的合成客服、标准模型别名和账号。
+
+## 新接一个业务 Agent
+
+```mermaid
+flowchart LR
+  PC[芋道员工网页] --> J[Java 租户与员工鉴权]
+  App[移动首页快捷入口] --> J
+  J -->|租户助手代号 → 已发布 slug| E[Yuxi Agent 定义]
+  E --> G[执行后端与 LangGraph]
+  G --> K[获准的知识库]
+  G --> T[内置工具、MCP、Skill]
+  G --> C[按权限选择其他 Agent 协作]
+  W[原生智能体管理页面] -->|在绑定的工作台实例维护| D[模型、提示词、资源与共享范围]
+  D -.->|同数据面直接使用；跨实例显式发布| E
+```
+
+1. **创建定义。** 在“AI 工作台 → 智能体管理”新建角色，选择执行后端、模型、提示词、知识库、工具、MCP 和 Skill；设定读取与维护范围。模型选择、资源权限、个人记忆和会话快照分别生效。可以用同一个 ChatbotAgent 后端创建多个业务角色。需要专门的图、节点和分支时，在 Python 实现 BaseAgent 并注册 backend_id。[Agent 配置](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/agents-config.md) · [新增执行后端](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/agent-backend-development.md)
+2. **发布到目标引擎。** 工作台的租户专属实例与企业助手使用的 Yuxi APP 可能位于不同数据面。员工入口绑定的 slug 必须存在于 Java 配置的 ai-workshop.base-url，并对该 APP 的凭据所有者可运行。跨实例时显式发布定义，并使用目标实例实际资源 ID。可复制本目录的 business-agent.example.json，填写业务代号、模型以外的资源清单和提示词。以下命令使用受限共享范围，已有定义与清单不符会拒绝覆盖，升级时采用新版本前缀。
+
+   ```sh
+   python3 ai-business/enterprise-assistants/publish.py --url "$YUXI_URL" \
+     --token-file "$OWNER_TOKEN_FILE" --prefix team-v1 --model "$YUXI_MODEL_ID" \
+     --definition ai-business/enterprise-assistants/business-agent.example.json
+   ```
+
+3. **开放入口。** 将返回的 `service-guide: team-v1-service-guide` 加到目标租户的 assistants 配置，按需配置模型别名。具有企业助手使用权的员工可从网页或移动选择器进入。移动应用管理可配置默认助手和多个按序命名的快捷入口，均复用同一聊天页。当前开通粒度是租户助手目录及员工使用权限；资源共享、工具执行身份和数据权限还需在引擎和业务服务中配置。
+4. **维护工具。** Python 内置工具用 `@tool` 声明并由 builtin 包显式导入；“工具管理”展示目录、参数及说明。远程业务服务可提供 MCP，在“MCP 连接”维护服务、凭据和工具开关；再在各 Agent 配置中选择需要的工具。可复用操作指南作为 Skill 管理。业务服务对写操作校验当前主体、幂等和审批，员工工具卡只发布已配置的字段。[工具开发规范](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/tools-system.md) · [MCP 配置](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/mcp-integration.md)
+5. **验收。** 用已授权员工完成两轮问答，回读历史与用量；用另一租户及未开通角色核对拒绝；含工具的 Agent 检查实际调用、允许展示的字段和重复确认；含知识的 Agent 用刚索引的合成资料核对引用。上线前分别验证网页与所需发布渠道。
+
+**个人记忆。** 原生工作台从“个人空间 → 个人记忆”查看开关和工作区的 `/agents/MEMORY.md`。记忆按引擎用户保存，同一身份的新主会话可读取。用户明确要求记住时，模型可以调用 remember_memory；打开历史会话继续聊则使用会话历史和 checkpoint。APP 终端用户按 APP、凭据所有者及员工标识映射为独立身份，原生工作台的人类账号与轻量助手不会自动共享同一份个人记忆。轻量端目前提供会话和工具卡，记忆文件维护入口在原生工作台。企业公用制度归知识库维护。
+
+**可视化范围。** 角色目录与配置表单用于设计业务 Agent；协作树用于观察运行中的父子会话、委派和等待。通用拖拽节点画布仍属于旧 Java 工作流，没有纳入默认单引擎菜单。多个员工首页入口、协作树和工作流画布承担不同职责。[会话协作](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/session-cooperation.md)
+
+可在合成租户运行跨会话和协作验收。用 `check_agent_foundation.py --url "$YUXI_URL" --app-key-file "$APP_KEY_FILE" --agent "$AGENT_SLUG"` 检查明确写入、全新会话回忆和不同终端用户隔离。追加 `--delegate "$HELPDESK_SLUG" --task '设备报修服务编号是什么？' --expected IT-826` 可检查子会话实际绑定的业务角色及回执。测试会产生新的测试身份和会话并使用配置的模型。

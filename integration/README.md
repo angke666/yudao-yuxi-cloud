@@ -19,6 +19,19 @@ python3 yudao-yuxi-cloud/integration/workspace/checkout.py --destination .
 
 Java 后端就在当前仓库，运行本目录 ai-business 下的程序时先进入 integration。已检出的 Java 提交确定这次发行。脚本使用该提交随附的[版本清单](workspace/repositories.json)检出匹配的 Vue 与 Python 提交，并保留后续跟随 main 升级的能力。已有工作目录仅核对版本。[多工程工作区](yudao-yuxi-vue-pro.code-workspace)
 
+## 默认功能和升级
+
+默认 Maven 配置及网关使用 Python 引擎。新建 MySQL 的基线将旧 SpringAI 目录禁用。已有部署选择默认模式时，在 System 数据源执行 `sql/mysql/ai-platform-default-menus.sql`，再通过套餐和角色分配工作台、创作坊与移动入口。旧子菜单、历史数据和单项设置均保留。明确选择旧 Java AI 的部署需要构建 `-Plegacy-ai`、运行对应服务、配置网关 `YUDAO_LEGACY_AI_ROUTES=true`，并在菜单管理中启用原目录及所需授权。
+
+| 已接入的能力 | 维护位置 |
+| --- | --- |
+| 多个业务 Agent、绑定模型和提示词、知识库、Skill、MCP、工具清单、会话与 Token 用量 | 芋道 AI 工作台独立菜单。个人空间可查看和管理个人长期记忆，聊天中可观察协作树。 |
+| 企业员工多入口、模型别名和工具卡 | Java 服务端绑定租户助手代号，客户端获取可见 Agent 的名称与描述，移动应用管理维护首页发布内容。 |
+| 写作、翻译、思维导图、合同审核 | 创作坊与合同审核页面；合同使用知识和登记簿工具，经人工确认后建立工单。 |
+| 原 Java 绘图、视频、音乐、PPT、语音、短剧、通用工作流画布 | 默认单引擎发行没有提供这些原应用的等价入口。可分别接入业务工具或开发新的 Python 执行图。 |
+
+接入新业务可从[可运行清单和接入流程](ai-business/enterprise-assistants/README.md#新接一个业务-agent)开始。生产部署按 Python 仓的[固定镜像发行与就绪检查](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/advanced/deployment.md)操作。
+
 ## 使用入口
 
 - **完整原生工作台**复用 Yuxi Vue 页面，桌面从芋道菜单进入，移动浏览器使用 `/m/workbench`。模型选择、原生对话、知识管理、工具和用量访问受角色及引擎资源约束。[部署及权限](ai-business/native-studio/README.md)

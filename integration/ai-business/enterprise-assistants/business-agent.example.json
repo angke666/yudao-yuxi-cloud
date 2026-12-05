@@ -1,0 +1,11 @@
+{
+  "code": "service-guide",
+  "name": "服务导航",
+  "description": "帮助员工区分业务咨询与设备报修。",
+  "system_prompt": "用中文答复。普通业务咨询使用企业客服，设备报修使用内部服务台。无法确认的流程请说明需要核实。",
+  "tools": [],
+  "mcps": [],
+  "knowledges": [],
+  "skills": [],
+  "preload_skills": []
+}

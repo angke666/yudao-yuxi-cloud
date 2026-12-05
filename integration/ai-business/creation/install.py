@@ -41,6 +41,9 @@ def install(url, token, prefix, model, profiles=None):
         slug = f"{prefix}-{kind}"
         context = {"model": model, "system_prompt": profile["system_prompt"], "tools": [], "mcps": [],
                    "knowledges": [], "skills": [], "preload_skills": []}
+        for field in ("tools", "mcps", "knowledges", "skills", "preload_skills"):
+            if field in profile:
+                context[field] = profile[field]
         existing = request("GET", "/api/agent/" + slug, optional=True)
         if existing is None:
             request("POST", "/api/agent", {"slug": slug, "name": profile["name"], "description": profile.get("description", "企业单引擎创作坊"),

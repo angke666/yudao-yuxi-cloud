@@ -29,6 +29,10 @@ public class YuxiSessions {
         return jsonRequest(actor, method, "/sessions" + path, body, intent);
     }
 
+    public JsonNode agentDirectory(Actor actor) {
+        return jsonRequest(actor, "GET", "/", null, null).path("data");
+    }
+
     public void requireAgent(Actor actor, String slug) {
         jsonRequest(actor, "GET", "/" + slug, null, null);
     }
