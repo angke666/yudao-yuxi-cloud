@@ -8,12 +8,14 @@
 | [yudao-yuxi-admin-vue3](https://github.com/angke666/yudao-yuxi-admin-vue3) | 员工 Web 门户、移动 H5，以及可构建为 App 与微信小程序的基础 Agent 客户端。 |
 | [yudao-yuxi-agent-python](https://github.com/angke666/yudao-yuxi-agent-python) | Yuxi 原生管理页面、Python API/worker、LangGraph、知识检索和工具执行。 |
 
+本次标签 `v0.1.0` 用于企业员工试点。合同助手支持租户级 APP、知识授权复查和可选费用试算。完整工作台仍需绑定员工身份，会员入口、全应用计费及生产容量验收见[发行验证](VALIDATION.md)。
+
 ## 取得匹配的三个工程
 
 ```sh
 mkdir yudao-yuxi-vue-pro
 cd yudao-yuxi-vue-pro
-git clone --branch main https://github.com/angke666/yudao-yuxi-cloud.git
+git clone --branch v0.1.0 https://github.com/angke666/yudao-yuxi-cloud.git
 python3 yudao-yuxi-cloud/integration/workspace/checkout.py --destination .
 ```
 

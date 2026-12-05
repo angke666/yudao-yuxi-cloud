@@ -56,6 +56,7 @@ def main():
         help="Parent directory of the component checkouts",
     )
     args = parser.parse_args()
+    args.destination.mkdir(parents=True, exist_ok=True)
     for repo in json.loads((ROOT / "workspace/repositories.json").read_text()):
         dest = (args.destination / repo["path"]).resolve()
         if not dest.exists():

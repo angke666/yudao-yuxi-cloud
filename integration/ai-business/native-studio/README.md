@@ -21,7 +21,7 @@ MCP 浏览器授权回调可在 Yuxi 配置 `YUXI_STUDIO_OAUTH_CALLBACK_URL=http
 | AI 工作台各页面 | 对应的 `ai-platform:studio:<section>:view` 菜单权限、`yudao.ai-studio.tenants` 中的租户实例和该员工的 Yuxi UID/角色。身份断言还要通过 Yuxi 校验。 |
 | 企业助手 | `ai-platform:assistant:use`、租户的 `ai-workshop.tenants.*.assistants`。可选助手是租户绑定和 Yuxi 可运行定义的交集；目录为空时检查共享范围与目标实例。 |
 | 创作坊 | `ai-platform:creation:use`、该租户至少一个已配置的创作类型。 |
-| 合同审核 | `ai-platform:review:use` 和 `ai-review.tenants` 下该员工的业务凭据，确认建单另需 confirm 权限。 |
+| 合同审核 | `ai-platform:review:use` 和 `ai-review.tenants` 下该租户的发布、引擎及 APP 凭据，确认建单另需 confirm 权限。 |
 
 已授权但尚未配置的入口会从导航隐藏，收藏的旧地址仍可打开并显示原因。修改开通配置或角色后，重新加载门户。切换访问租户时，员工 AI 入口限于本人所属租户。开通接口暂时不可用时保留已授权导航并由页面报告服务状态；排查 502 先核对网关和服务。工作台显示员工映射缺失时，应确认员工应该使用的 UID、角色和资源范围后再由部署者配置。线上开户、映射维护仍是部署侧操作。
 
