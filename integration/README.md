@@ -30,6 +30,17 @@ Java 后端就在当前仓库，运行本目录 ai-business 下的程序时先�
 | 写作、翻译、思维导图、合同审核 | 创作坊与合同审核页面；合同使用知识和登记簿工具，经人工确认后建立工单。 |
 | 原 Java 绘图、视频、音乐、PPT、语音、短剧、通用工作流画布 | 默认单引擎发行没有提供这些原应用的等价入口。可分别接入业务工具或开发新的 Python 执行图。 |
 
+业务流程采用代码优先方式。确定性规则与工单事务由业务服务维护；需要自定义 Agent 节点或分支时，在 Python 的 BaseAgent 执行后端中构建 LangGraph。开发时可从实际编译对象导出只读拓扑，例如在已准备好 context 的开发测试中：
+
+```python
+from pathlib import Path
+
+compiled = await agent.get_graph(context=context)
+Path("agent-flow.mmd").write_text(compiled.get_graph().draw_mermaid(), encoding="utf-8")
+```
+
+[服务台示例的只读执行拓扑](evidence/helpdesk-flow.svg)来自该 Agent 本轮测试运行的配置快照与当前代码重新构图，包含 12 个节点和 14 条边。拓扑展示代码定义的候选执行路径。运行时的实际委派、工具结果、人工确认与模型用量分别在协作会话、工具卡和用量页面回读。默认菜单继续关闭旧 SpringAI 工作流画布。
+
 接入新业务可从[可运行清单和接入流程](ai-business/enterprise-assistants/README.md#新接一个业务-agent)开始。生产部署按 Python 仓的[固定镜像发行与就绪检查](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/advanced/deployment.md)操作。
 
 ## 使用入口

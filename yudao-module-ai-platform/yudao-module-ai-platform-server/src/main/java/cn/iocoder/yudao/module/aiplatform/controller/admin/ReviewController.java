@@ -42,8 +42,9 @@ public class ReviewController {
     private Access actor() {
         var p = EmployeePrincipal.current();
         var b = settings.getTenants().get(p.tenant());
-        if (b == null || !b.employees().containsKey(p.employee()))
-            throw new ServiceException(403, "员工未开通此助手");
+        if (b == null || !b.configured()) throw new ServiceException(403, "当前租户未完整配置合同审核的发布版本、Agent 或知识来源");
+        if (!settings.hasEmployee(p.tenant(), p.employee()))
+            throw new ServiceException(403, "当前员工尚未绑定合同审核所需的 Agent 与知识库凭据");
         return new Access(p, b, b.employees().get(p.employee()));
     }
 

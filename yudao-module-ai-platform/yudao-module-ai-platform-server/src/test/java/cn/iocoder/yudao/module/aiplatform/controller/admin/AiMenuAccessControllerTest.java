@@ -1,0 +1,33 @@
+package cn.iocoder.yudao.module.aiplatform.controller.admin;
+
+import cn.iocoder.yudao.module.aiplatform.creation.WorkshopProperties;
+import cn.iocoder.yudao.module.aiplatform.security.EmployeePrincipal;
+import cn.iocoder.yudao.module.aiplatform.studio.StudioSettings;
+import cn.iocoder.yudao.module.aiplatform.workflow.ReviewSettings;
+import org.junit.jupiter.api.Test;
+import java.net.URI;
+import java.util.Map;
+import static org.junit.jupiter.api.Assertions.*;
+
+class AiMenuAccessControllerTest {
+    @Test
+    void provisioningIsPerTenantAndEmployeeAndIndependentOfOtherProducts() {
+        StudioSettings studio = new StudioSettings();
+        studio.setTenants(Map.of(7L, new StudioSettings.Plane(URI.create("http://test.invalid"), "test",
+                "fixture", Map.of(3L, new StudioSettings.Member("native-user", "user")))));
+        WorkshopProperties workshop = new WorkshopProperties();
+        var tenant = new WorkshopProperties.Tenant();
+        tenant.setAssistants(Map.of("support", "support-v1"));
+        workshop.setTenants(Map.of(7L, tenant));
+        ReviewSettings reviews = new ReviewSettings();
+        reviews.setTenants(Map.of(7L, new ReviewSettings.Binding("v1","a","k","s",
+                Map.of(5L, new ReviewSettings.Credential("fixture","fixture")))));
+        var api = new AiMenuAccessController(studio, workshop, reviews);
+        assertEquals(new AiMenuAccessController.Access(true,false,true,false), api.forEmployee(new EmployeePrincipal(7,3)));
+        assertEquals(new AiMenuAccessController.Access(false,false,true,true), api.forEmployee(new EmployeePrincipal(7,5)));
+        assertEquals(new AiMenuAccessController.Access(false,false,false,false), api.forEmployee(new EmployeePrincipal(8,3)));
+        reviews.setTenants(Map.of(7L, new ReviewSettings.Binding("v1", "a", "k", "s",
+                Map.of(5L, new ReviewSettings.Credential("fixture", "")))));
+        assertFalse(api.forEmployee(new EmployeePrincipal(7, 5)).reviews());
+    }
+}

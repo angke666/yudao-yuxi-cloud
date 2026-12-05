@@ -64,9 +64,9 @@ public class StudioController {
 
     @GetMapping("/entry/{section}")
     public CommonResult<Set<String>> entry(@PathVariable String section) {
-        settings.current();
         if (!policy.canOpen(section, security))
             throw new cn.iocoder.yudao.framework.common.exception.ServiceException(403, "没有该菜单权限");
+        settings.current();
         return CommonResult.success(policy.grants(security));
     }
 
@@ -168,13 +168,17 @@ public class StudioController {
                                     .build(),
                             HttpResponse.BodyHandlers.ofByteArray());
             if (me.statusCode() != 200) {
-                out.sendError(me.statusCode() == 401 || me.statusCode() == 403 ? 403 : 502);
+                if (me.statusCode() == 401 || me.statusCode() == 403)
+                    businessDenied(new cn.iocoder.yudao.framework.common.exception.ServiceException(
+                            403, "Yuxi 未接受工作台身份，请管理员核对实例签名、员工映射和账号状态"), out);
+                else out.sendError(502);
                 return;
             }
             var user = json.readTree(me.body());
             if (!binding.employee().uid().equals(user.path("uid").asText())
                     || !binding.employee().role().equals(user.path("role").asText())) {
-                out.sendError(403);
+                businessDenied(new cn.iocoder.yudao.framework.common.exception.ServiceException(
+                        403, "工作台绑定的用户或角色与 Yuxi 账号不一致，请联系管理员同步"), out);
                 return;
             }
             if (path.equals("/api/auth/me")) {

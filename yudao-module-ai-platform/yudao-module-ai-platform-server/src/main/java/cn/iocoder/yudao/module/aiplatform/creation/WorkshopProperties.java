@@ -82,7 +82,7 @@ public class WorkshopProperties {
     public Actor currentActor() {
         var principal = EmployeePrincipal.current();
         Tenant tenant = tenants.get(principal.tenant());
-        if (tenant == null) throw new ServiceException(403, "该租户未开通创作坊");
+        if (tenant == null) throw new ServiceException(403, "当前租户未配置 AI 应用绑定，请联系租户管理员");
         return new Actor(principal.tenant(), principal.employee(), tenant);
     }
 }

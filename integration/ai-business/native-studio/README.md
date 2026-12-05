@@ -11,3 +11,18 @@ MCP 浏览器授权回调可在 Yuxi 配置 `YUXI_STUDIO_OAUTH_CALLBACK_URL=http
 桌面通过 /ai-studio 下的芋道菜单进入，手机可访问 /m/workbench。用户侧客服 /m/agent 仍可读回以前的应用会话。此版本的代理会占用服务端连接，SSE 的容量、撤权传播延迟和多副本灾备需按目标部署测试。
 
 验收脚本使用隔离的合成数据面。acceptance.py 验证菜单权限、真实运行、提示词并发保存及知识文件往返；browser.py 验证真实登录、独立菜单和可见控件；resources.py 验证 Skill 和大文件。目录中的浏览器截图与结果是本机验收记录。操作覆盖清单可用 catalog.py 从固定版 OpenAPI 与原生 Web 路由重新生成。
+
+## 菜单可见和开通状态
+
+芋道 System 按套餐和角色返回菜单与按钮权限。门户登录及刷新时，对已获授权的 AI 菜单再查询当前员工的 `GET /admin-api/ai-platform/menu-access`。响应只有四个布尔值，表示服务器已加载的配置，不暴露地址、凭据或其他员工的信息。开通状态只能缩小可见菜单；直接请求接口仍校验员工、租户、权限及引擎身份。
+
+| 菜单 | 需要检查的配置 |
+| --- | --- |
+| AI 工作台各页面 | 对应的 `ai-platform:studio:<section>:view` 菜单权限、`yudao.ai-studio.tenants` 中的租户实例和该员工的 Yuxi UID/角色。身份断言还要通过 Yuxi 校验。 |
+| 企业助手 | `ai-platform:assistant:use`、租户的 `ai-workshop.tenants.*.assistants`。可选助手是租户绑定和 Yuxi 可运行定义的交集；目录为空时检查共享范围与目标实例。 |
+| 创作坊 | `ai-platform:creation:use`、该租户至少一个已配置的创作类型。 |
+| 合同审核 | `ai-platform:review:use` 和 `ai-review.tenants` 下该员工的业务凭据，确认建单另需 confirm 权限。 |
+
+已授权但尚未配置的入口会从导航隐藏，收藏的旧地址仍可打开并显示原因。修改开通配置或角色后，重新加载门户。切换访问租户时，员工 AI 入口限于本人所属租户。开通接口暂时不可用时保留已授权导航并由页面报告服务状态；排查 502 先核对网关和服务。工作台显示员工映射缺失时，应确认员工应该使用的 UID、角色和资源范围后再由部署者配置。线上开户、映射维护仍是部署侧操作。
+
+使用合成账号可运行 `python3 ai-business/native-studio/check_menu_access.py --portal "$PORTAL_URL" --accounts "$TEST_ACCOUNTS" --account a-studio`，逐项比对芋道菜单、当前账号已开通的能力和入口响应。诊断不修改角色、套餐或员工映射。

@@ -69,6 +69,16 @@ public class StudioSettings {
 
     public record Binding(long tenantId, long employeeId, Plane plane, Member employee) {}
 
+    public enum Provision {
+        READY, TENANT_MISSING, EMPLOYEE_MISSING
+    }
+
+    public Provision provision(EmployeePrincipal principal) {
+        var plane = tenants.get(principal.tenant());
+        if (plane == null) return Provision.TENANT_MISSING;
+        return plane.employees().containsKey(principal.employee()) ? Provision.READY : Provision.EMPLOYEE_MISSING;
+    }
+
     public Binding current() {
         var principal = EmployeePrincipal.current();
         if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
@@ -80,9 +90,11 @@ public class StudioSettings {
                     && !visited.equals(Long.toString(principal.tenant())))
                 throw new ServiceException(403, "请在本人所属租户使用完整工作台");
         }
+        switch (provision(principal)) {
+            case TENANT_MISSING -> throw new ServiceException(403, "当前租户未配置 AI 工作台，请联系管理员绑定该租户的 Yuxi 实例");
+            case EMPLOYEE_MISSING -> throw new ServiceException(403, "当前员工尚未绑定 Yuxi 工作台账号，请联系租户管理员完成员工映射");
+        }
         var plane = tenants.get(principal.tenant());
-        var member = plane == null ? null : plane.employees().get(principal.employee());
-        if (member == null) throw new ServiceException(403, "尚未开通原生 AI 工作台");
-        return new Binding(principal.tenant(), principal.employee(), plane, member);
+        return new Binding(principal.tenant(), principal.employee(), plane, plane.employees().get(principal.employee()));
     }
 }
