@@ -37,6 +37,6 @@ public class AiMenuAccessController {
         return new Access(studio.provision(employee) == StudioSettings.Provision.READY,
                 tenant != null && !tenant.getAgents().isEmpty(),
                 tenant != null && !tenant.getAssistants().isEmpty(),
-                reviews.hasEmployee(employee.tenant(), employee.employee()));
+                reviews.enabled(employee.tenant()));
     }
 }

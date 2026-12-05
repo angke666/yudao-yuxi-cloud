@@ -1,8 +1,8 @@
 package cn.iocoder.yudao.module.aiplatform.review;
 
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
-import cn.iocoder.yudao.module.aiplatform.creation.WorkshopProperties;
-import cn.iocoder.yudao.module.aiplatform.workflow.ReviewSettings.Credential;
+import cn.iocoder.yudao.module.aiplatform.creation.WorkshopProperties.Actor;
+import cn.iocoder.yudao.module.aiplatform.creation.YuxiSessions;
 import cn.iocoder.yudao.module.aiplatform.workflow.WorkflowStore.Release;
 import cn.iocoder.yudao.module.aiplatform.workflow.WorkflowStore.Run;
 
@@ -12,95 +12,59 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.*;
-import java.time.Duration;
 import java.util.*;
 
 @Component
 public class ReviewEngine {
-    private final HttpClient http =
-            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private final YuxiSessions sessions;
     private final ObjectMapper json;
-    private final String base;
 
-    public ReviewEngine(ObjectMapper json, WorkshopProperties config) {
+    public ReviewEngine(YuxiSessions sessions, ObjectMapper json) {
+        this.sessions = sessions;
         this.json = json;
-        base = config.getBaseUrl().toString().replaceAll("/+$", "") + "/api/v1/";
     }
 
-    private JsonNode call(String path, String key, Object post, String intent) {
+    public void authorize(Actor user, Release release) {
         try {
-            var req =
-                    HttpRequest.newBuilder(URI.create(base + path))
-                            .timeout(Duration.ofSeconds(20))
-                            .header("Authorization", "Bearer " + key);
-            if (post != null)
-                req.header("Idempotency-Key", intent)
-                        .header("Content-Type", "application/json")
-                        .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(post)));
-            var res = http.send(req.build(), HttpResponse.BodyHandlers.ofInputStream());
-            try (var body = res.body()) {
-                if (res.statusCode() == 404 || res.statusCode() == 403 || res.statusCode() == 401)
-                    throw new ServiceException(403, "助手或制度访问已撤销");
-                if (res.statusCode() / 100 != 2) throw new ServiceException(502, "引擎请求未获确认，可恢复运行");
-                return json.readTree(body);
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ServiceException(503, "服务正在重启");
-        } catch (IOException e) {
-            throw new ServiceException(503, "引擎暂不可用");
+            sessions.requireAgentKnowledge(user, release.agent(), release.knowledge());
+        } catch (ServiceException error) {
+            if (error.getCode() == 404) throw new ServiceException(403, "助手或制度访问已撤销");
+            throw error;
         }
     }
 
-    public void authorize(Credential user, Release release) {
-        call("agents/" + release.agent(), user.key(), null, null);
-        for (var kb : call("knowledge/tools/list_kbs", user.knowledgeKey(), null, null))
-            if (release.knowledge().equals(kb.path("kb_id").asText())) return;
-        throw new ServiceException(403, "制度库授权已撤销");
+    public String openSession(Actor user, Run run) {
+        var response = sessions.request(user, "POST", "",
+                Map.of("agent_id", run.release().agent(), "title", "合同审核 " + run.subject()),
+                "review-session-" + run.id());
+        return UUID.fromString(response.path("id").asText()).toString();
     }
 
-    public String start(Credential user, Run run) {
+    private void submitAnalysis(Actor user, Run run) {
         String input = "请审核合同 " + run.subject() + "。请查询登记簿当前状态和流转号，检索本机构超过额度的复核制度并给出来源。";
-        return UUID.fromString(
-                        call(
-                                        "agents/sessions",
-                                        user.key(),
-                                        Map.of(
-                                                "agent_id",
-                                                run.release().agent(),
-                                                "input",
-                                                input,
-                                                "title",
-                                                "合同审核 " + run.subject()),
-                                        "review-" + run.id())
-                                .path("id")
-                                .asText())
-                .toString();
+        var content = Map.of("type", "input_text", "text", input);
+        var message = Map.of("role", "user", "content", List.of(content));
+        var event = Map.of("type", "agent.session.input.message", "input", List.of(message));
+        sessions.request(user, "POST", "/" + run.session() + "/events",
+                Map.of("events", List.of(event)), "review-input-" + run.id());
     }
 
-    public record Result(String evidence, boolean valid) {}
+    public record Result(String evidence, boolean valid, List<UsageLedger.Operation> usage) {}
 
-    public Result poll(Credential user, Run run) {
-        String prefix = "agents/sessions/" + run.session() + "/turns";
-        var turns = call(prefix + "?limit=1&order=asc", user.key(), null, null).path("data");
-        if (turns.isEmpty()) return null;
-        var turn = turns.get(0);
+    public Result poll(Actor user, Run run) {
+        String prefix = "/" + run.session() + "/turns";
+        var turn = turn(user, prefix);
+        if (turn == null) {
+            submitAnalysis(user, run);
+            return null;
+        }
         String state = turn.path("status").asText();
-        if (Set.of("failed", "cancelled", "requires_action").contains(state))
-            return new Result("助手未完成查询", false);
-        if (!state.equals("completed")) return null;
-        var items =
-                call(
-                                prefix
-                                        + "/"
-                                        + UUID.fromString(turn.path("id").asText())
-                                        + "/items?limit=100",
-                                user.key(),
-                                null,
-                                null)
-                        .path("data");
+        if (!Set.of("completed", "failed", "cancelled").contains(state)) return null;
+        String turnPath = prefix + "/" + UUID.fromString(turn.path("id").asText());
+        var usage = usage(user, turnPath);
+        if (!state.equals("completed")) return new Result("助手未完成查询", false, usage);
+        var items = sessions.request(user, "GET", turnPath + "/items?limit=100", null, null)
+                .path("data");
         Map<String, String> names = new HashMap<>();
         for (var item : items)
             if (item.path("type").asText().equals("function_call"))
@@ -134,6 +98,42 @@ public class ReviewEngine {
             }
         }
         boolean valid = evidence.has("contract") && evidence.has("policy");
-        return new Result(valid ? evidence.toString() : "本轮未取得两项有效证据，请新建审核", valid);
+        return new Result(valid ? evidence.toString() : "本轮未取得两项有效证据，请新建审核", valid, usage);
+    }
+
+    public List<UsageLedger.Operation> collectUsage(Actor user, Run run) {
+        String prefix = "/" + run.session() + "/turns";
+        var turn = turn(user, prefix);
+        if (turn == null) return null;
+        String state = turn.path("status").asText();
+        String turnId = UUID.fromString(turn.path("id").asText()).toString();
+        if ("requires_action".equals(state)) {
+            var event = Map.of("type", "agent.session.input.cancel", "yuxi", Map.of("turn_id", turnId));
+            sessions.request(user, "POST", "/" + run.session() + "/events", Map.of("events", List.of(event)),
+                    "review-cancel-" + turnId);
+        }
+        if (!Set.of("completed", "failed", "cancelled").contains(state)) return null;
+        return usage(user, prefix + "/" + turnId);
+    }
+
+    private JsonNode turn(Actor user, String prefix) {
+        return sessions.request(user, "GET", prefix + "?limit=1&order=asc", null, null).path("data").get(0);
+    }
+
+    private List<UsageLedger.Operation> usage(Actor user, String turnPath) {
+        List<UsageLedger.Operation> operations = new ArrayList<>();
+        long cursor = 0;
+        while (true) {
+            var page = sessions.request(user, "GET", turnPath + "/usage?after=" + cursor, null, null);
+            if (!page.path("data").isArray() || !page.path("has_more").isBoolean())
+                throw new ServiceException(502, "引擎用量回执格式无效");
+            for (var row : page.path("data")) {
+                operations.add(UsageLedger.Operation.from(row));
+            }
+            if (!page.path("has_more").asBoolean()) return operations;
+            long next = page.path("next").asLong(-1);
+            if (next <= cursor) throw new ServiceException(502, "引擎用量回执游标无效");
+            cursor = next;
+        }
     }
 }

@@ -13,7 +13,8 @@ import java.util.function.Function;
 
 @Service
 public class WorkflowStore {
-    public record Release(String version, String agent, String knowledge, String source) {}
+    public record Release(String version, String agent, String knowledge, String source,
+                          String engineApp, String engineOrigin, boolean testPricing) {}
 
     public record Run(
             String id,
@@ -46,25 +47,30 @@ public class WorkflowStore {
     @Transactional
     public Run begin(
             EmployeePrincipal p, String app, Release release, UUID intent, String subject) {
-        db.update(
-                "INSERT INTO ai_platform_release VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE"
-                        + " version=version",
-                p.tenant(),
-                app,
-                release.version,
-                release.agent,
-                release.knowledge,
-                release.source);
+        db.update("""
+                INSERT INTO ai_platform_release(tenant_id,app,version,agent,knowledge_id,source_id)
+                VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE version=version
+                """, p.tenant(), app, release.version, release.agent, release.knowledge, release.source);
+        db.update("""
+                INSERT INTO ai_platform_release_engine(tenant_id,app,version,engine_app,engine_origin,test_pricing)
+                VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE version=version
+                """, p.tenant(), app, release.version, release.engineApp, release.engineOrigin, release.testPricing);
         var bound =
                 db.queryForObject(
-                        "SELECT agent,knowledge_id,source_id FROM ai_platform_release WHERE"
-                                + " tenant_id=? AND app=? AND version=?",
+                        """
+                        SELECT r.agent,r.knowledge_id,r.source_id,b.engine_app,b.engine_origin,b.test_pricing
+                        FROM ai_platform_release r JOIN ai_platform_release_engine b USING(tenant_id,app,version)
+                        WHERE r.tenant_id=? AND r.app=? AND r.version=?
+                        """,
                         (r, n) ->
                                 new Release(
                                         release.version,
                                         r.getString(1),
                                         r.getString(2),
-                                        r.getString(3)),
+                                        r.getString(3),
+                                        r.getString(4),
+                                        r.getString(5),
+                                        r.getBoolean(6)),
                         p.tenant(),
                         app,
                         release.version);
@@ -98,9 +104,11 @@ public class WorkflowStore {
         var rows =
                 db.query(
                         "SELECT"
-                            + " w.id,w.subject,w.state,w.session_id,w.evidence,w.receipt,r.version,r.agent,r.knowledge_id,r.source_id"
+                            + " w.id,w.subject,w.state,w.session_id,w.evidence,w.receipt,r.version,r.agent,r.knowledge_id,r.source_id,b.engine_app,b.engine_origin,b.test_pricing"
                             + " FROM ai_platform_run w JOIN ai_platform_release r ON"
                             + " r.tenant_id=w.tenant_id AND r.app=w.app AND r.version=w.version"
+                            + " LEFT JOIN ai_platform_release_engine b ON"
+                            + " b.tenant_id=r.tenant_id AND b.app=r.app AND b.version=r.version"
                             + " WHERE w.id=? AND w.tenant_id=? AND w.owner_id=? AND w.app=?",
                         (r, n) ->
                                 new Run(
@@ -114,7 +122,10 @@ public class WorkflowStore {
                                                 r.getString(7),
                                                 r.getString(8),
                                                 r.getString(9),
-                                                r.getString(10))),
+                                                r.getString(10),
+                                                r.getString(11),
+                                                r.getString(12),
+                                                r.getBoolean(13))),
                         id,
                         p.tenant(),
                         p.employee(),
@@ -125,26 +136,33 @@ public class WorkflowStore {
 
     public List<String> recent(EmployeePrincipal p, String app) {
         return db.queryForList(
-                "SELECT id FROM ai_platform_run WHERE tenant_id=? AND owner_id=? AND app=? ORDER BY"
-                        + " created_at DESC LIMIT 30",
+                """
+                SELECT w.id FROM ai_platform_run w JOIN ai_platform_release_engine b
+                 ON b.tenant_id=w.tenant_id AND b.app=w.app AND b.version=w.version
+                WHERE w.tenant_id=? AND w.owner_id=? AND w.app=?
+                ORDER BY w.created_at DESC LIMIT 30
+                """,
                 String.class,
                 p.tenant(),
                 p.employee(),
                 app);
     }
 
+    @Transactional
     public void attach(EmployeePrincipal p, Run run, String session) {
-        db.update(
+        int updated = db.update(
                 "UPDATE ai_platform_run SET session_id=? WHERE id=? AND tenant_id=? AND owner_id=?"
                         + " AND session_id IS NULL",
                 session,
                 run.id,
                 p.tenant(),
                 p.employee());
+        if (updated == 1) db.update("INSERT INTO ai_platform_usage_sync(run_id) VALUES (?)", run.id);
     }
 
-    public void finish(EmployeePrincipal p, Run run, String evidence, boolean valid) {
-        db.update(
+    @Transactional
+    public void finish(EmployeePrincipal p, Run run, String evidence, boolean valid, Runnable recordUsage) {
+        int updated = db.update(
                 "UPDATE ai_platform_run SET state=?,evidence=? WHERE id=? AND tenant_id=? AND"
                         + " owner_id=? AND state='running'",
                 valid ? "waiting" : "failed",
@@ -152,6 +170,7 @@ public class WorkflowStore {
                 run.id,
                 p.tenant(),
                 p.employee());
+        if (updated == 1) recordUsage.run();
     }
 
     /** The domain command and approval receipt commit together on the same data source. */

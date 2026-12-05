@@ -33,6 +33,10 @@ public class YuxiSessions {
         return jsonRequest(actor, "GET", "/", null, null).path("data");
     }
 
+    public void requireAgentKnowledge(Actor actor, String slug, String knowledge) {
+        jsonRequest(actor, "GET", "/" + slug + "/knowledge/" + knowledge, null, null);
+    }
+
     public void requireAgent(Actor actor, String slug) {
         jsonRequest(actor, "GET", "/" + slug, null, null);
     }
@@ -109,13 +113,16 @@ public class YuxiSessions {
     }
 
     private HttpURLConnection connect(Actor actor, String method, String path) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) URI.create(agents + path).toURL().openConnection();
+        String root = actor.endpoint() == null ? agents
+                : actor.endpoint().toString().replaceAll("/+$", "") + "/api/v1/agents";
+        HttpURLConnection c = (HttpURLConnection) URI.create(root + path).toURL().openConnection();
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(8000);
         c.setReadTimeout(90000);
         c.setRequestMethod(method);
         c.setRequestProperty("Authorization", "Bearer " + actor.binding().getAppKey());
         c.setRequestProperty("X-End-User-Id", actor.externalUser());
+        c.setRequestProperty("X-Expected-App-Id", actor.binding().getAppId());
         return c;
     }
 
@@ -135,6 +142,6 @@ public class YuxiSessions {
         }
         String actualApp = c.getHeaderField("X-App-Id");
         if (actualApp == null || !actualApp.equals(actor.binding().getAppId()))
-            throw new ServiceException(502, "创作坊 APP 绑定不匹配");
+            throw new ServiceException(502, "Yuxi APP 绑定不匹配");
     }
 }

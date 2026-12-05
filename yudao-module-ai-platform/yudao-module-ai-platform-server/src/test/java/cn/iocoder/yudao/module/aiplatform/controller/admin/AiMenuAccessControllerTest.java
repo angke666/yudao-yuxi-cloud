@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AiMenuAccessControllerTest {
     @Test
-    void provisioningIsPerTenantAndEmployeeAndIndependentOfOtherProducts() {
+    void contractProvisioningUsesTenantAppInsteadOfPerEmployeeKeys() {
         StudioSettings studio = new StudioSettings();
         studio.setTenants(Map.of(7L, new StudioSettings.Plane(URI.create("http://test.invalid"), "test",
                 "fixture", Map.of(3L, new StudioSettings.Member("native-user", "user")))));
@@ -21,13 +21,13 @@ class AiMenuAccessControllerTest {
         workshop.setTenants(Map.of(7L, tenant));
         ReviewSettings reviews = new ReviewSettings();
         reviews.setTenants(Map.of(7L, new ReviewSettings.Binding("v1","a","k","s",
-                Map.of(5L, new ReviewSettings.Credential("fixture","fixture")))));
+                URI.create("http://test.invalid"), "contract-a", "fixture", true)));
         var api = new AiMenuAccessController(studio, workshop, reviews);
-        assertEquals(new AiMenuAccessController.Access(true,false,true,false), api.forEmployee(new EmployeePrincipal(7,3)));
+        assertEquals(new AiMenuAccessController.Access(true,false,true,true), api.forEmployee(new EmployeePrincipal(7,3)));
         assertEquals(new AiMenuAccessController.Access(false,false,true,true), api.forEmployee(new EmployeePrincipal(7,5)));
         assertEquals(new AiMenuAccessController.Access(false,false,false,false), api.forEmployee(new EmployeePrincipal(8,3)));
         reviews.setTenants(Map.of(7L, new ReviewSettings.Binding("v1", "a", "k", "s",
-                Map.of(5L, new ReviewSettings.Credential("fixture", "")))));
+                URI.create("http://test.invalid"), "contract-a", "", false)));
         assertFalse(api.forEmployee(new EmployeePrincipal(7, 5)).reviews());
     }
 }

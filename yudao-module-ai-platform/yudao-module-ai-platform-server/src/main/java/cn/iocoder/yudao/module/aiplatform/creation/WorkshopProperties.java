@@ -28,9 +28,13 @@ public class WorkshopProperties {
 
     @AssertTrue(message = "Yuxi 地址须为 HTTP(S) 服务地址")
     public boolean isValidEndpoint() {
-        return baseUrl != null && ("http".equals(baseUrl.getScheme()) || "https".equals(baseUrl.getScheme()))
-                && baseUrl.getHost() != null && baseUrl.getUserInfo() == null && baseUrl.getQuery() == null
-                && baseUrl.getFragment() == null;
+        return isHttpEndpoint(baseUrl);
+    }
+
+    public static boolean isHttpEndpoint(URI endpoint) {
+        return endpoint != null && ("http".equals(endpoint.getScheme()) || "https".equals(endpoint.getScheme()))
+                && endpoint.getHost() != null && endpoint.getUserInfo() == null && endpoint.getQuery() == null
+                && endpoint.getFragment() == null;
     }
 
     @Getter
@@ -64,7 +68,11 @@ public class WorkshopProperties {
         }
     }
 
-    public record Actor(long tenantId, long userId, Tenant binding) {
+    public record Actor(long tenantId, long userId, Tenant binding, URI endpoint) {
+        public Actor(long tenantId, long userId, Tenant binding) {
+            this(tenantId, userId, binding, null);
+        }
+
         public String externalUser() {
             return "tenant-" + tenantId + "-employee-" + userId;
         }

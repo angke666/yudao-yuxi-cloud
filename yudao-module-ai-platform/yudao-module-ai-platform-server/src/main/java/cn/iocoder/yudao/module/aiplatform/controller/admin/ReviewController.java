@@ -2,9 +2,13 @@ package cn.iocoder.yudao.module.aiplatform.controller.admin;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
+import cn.iocoder.yudao.framework.common.biz.system.permission.PermissionCommonApi;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.aiplatform.creation.WorkshopProperties.Actor;
+import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.aiplatform.review.ReviewEngine;
+import cn.iocoder.yudao.module.aiplatform.review.UsageLedger;
 import cn.iocoder.yudao.module.aiplatform.security.EmployeePrincipal;
 import cn.iocoder.yudao.module.aiplatform.workflow.ReviewSettings;
 import cn.iocoder.yudao.module.aiplatform.workflow.WorkflowStore;
@@ -25,27 +29,41 @@ public class ReviewController {
     private final ReviewSettings settings;
     private final ReviewEngine engine;
     private final JdbcTemplate db;
+    private final UsageLedger usage;
+    private final PermissionCommonApi permissions;
+    private final AdminUserApi users;
 
     public ReviewController(
-            WorkflowStore store, ReviewSettings settings, ReviewEngine engine, JdbcTemplate db) {
+            WorkflowStore store, ReviewSettings settings, ReviewEngine engine, JdbcTemplate db,
+            UsageLedger usage, PermissionCommonApi permissions, AdminUserApi users) {
         this.store = store;
         this.settings = settings;
         this.engine = engine;
         this.db = db;
+        this.usage = usage;
+        this.permissions = permissions;
+        this.users = users;
     }
 
     record Access(
             EmployeePrincipal principal,
-            ReviewSettings.Binding binding,
-            ReviewSettings.Credential credential) {}
+            ReviewSettings.Binding binding) {
+        public Actor actor(Release release) {
+            return binding.actor(principal, release);
+        }
+    }
 
     private Access actor() {
         var p = EmployeePrincipal.current();
         var b = settings.getTenants().get(p.tenant());
         if (b == null || !b.configured()) throw new ServiceException(403, "当前租户未完整配置合同审核的发布版本、Agent 或知识来源");
-        if (!settings.hasEmployee(p.tenant(), p.employee()))
-            throw new ServiceException(403, "当前员工尚未绑定合同审核所需的 Agent 与知识库凭据");
-        return new Access(p, b, b.employees().get(p.employee()));
+        requireCurrentPermission(p, "ai-platform:review:use");
+        return new Access(p, b);
+    }
+
+    private void requireCurrentPermission(EmployeePrincipal principal, String action) {
+        if (!Boolean.TRUE.equals(permissions.hasAnyPermissions(principal.employee(), action).getCheckedData()))
+            throw new ServiceException(403, "当前员工无该合同审核权限");
     }
 
     public record Input(String subject) {}
@@ -57,11 +75,11 @@ public class ReviewController {
             throw new ServiceException(400, "请输入有效合同编号");
         var a = actor();
         var b = a.binding();
-        var release = new Release(b.version(), b.agent(), b.knowledge(), b.source());
+        var release = new Release(b.version(), b.agent(), b.knowledge(), b.source(), b.appId(), b.origin().toString(), b.testPricing());
         release = store.target(a.principal(), APP, intent, release);
-        engine.authorize(a.credential(), release);
+        engine.authorize(a.actor(release), release);
         var run = store.begin(a.principal(), APP, release, intent, body.subject());
-        if (!release.equals(run.release())) engine.authorize(a.credential(), run.release());
+        if (!release.equals(run.release())) engine.authorize(a.actor(run.release()), run.release());
         return success(advance(a, run));
     }
 
@@ -75,7 +93,7 @@ public class ReviewController {
     public CommonResult<Run> read(@PathVariable UUID id) {
         var a = actor();
         var run = store.get(a.principal(), APP, id.toString());
-        engine.authorize(a.credential(), run.release());
+        engine.authorize(a.actor(run.release()), run.release());
         return success(run);
     }
 
@@ -83,19 +101,32 @@ public class ReviewController {
     public CommonResult<Run> refresh(@PathVariable UUID id) {
         var a = actor();
         var run = store.get(a.principal(), APP, id.toString());
-        engine.authorize(a.credential(), run.release());
+        engine.authorize(a.actor(run.release()), run.release());
         return success(advance(a, run));
     }
 
     private Run advance(Access a, Run run) {
         if (!"running".equals(run.state())) return run;
-        if (run.session() == null)
-            store.attach(a.principal(), run, engine.start(a.credential(), run));
-        else {
-            var result = engine.poll(a.credential(), run);
-            if (result != null) store.finish(a.principal(), run, result.evidence(), result.valid());
+        var principal = a.principal();
+        var engineActor = a.actor(run.release());
+        if (run.session() == null) {
+            store.attach(principal, run, engine.openSession(engineActor, run));
+            run = store.get(principal, APP, run.id());
+        }
+        var attached = run;
+        var result = engine.poll(engineActor, attached);
+        if (result != null) {
+            store.finish(principal, attached, result.evidence(), result.valid(),
+                    () -> usage.record(principal, APP, attached, result.usage()));
         }
         return store.get(a.principal(), APP, run.id());
+    }
+
+    @GetMapping("/{id}/usage")
+    public CommonResult<List<UsageLedger.Entry>> usage(@PathVariable UUID id) {
+        var a = actor();
+        store.get(a.principal(), APP, id.toString());
+        return success(usage.list(a.principal(), APP, id.toString()));
     }
 
     @PostMapping("/{id}/confirm")
@@ -106,13 +137,17 @@ public class ReviewController {
         var a = actor();
         var p = a.principal();
         var run = store.get(p, APP, id.toString());
-        engine.authorize(a.credential(), run.release());
+        engine.authorize(a.actor(run.release()), run.release());
         String receipt =
                 store.approve(
                         p,
                         APP,
                         run.id(),
                         approved -> {
+                            users.validateUserList(List.of(p.employee())).checkError();
+                            engine.authorize(a.actor(approved.release()), approved.release());
+                            requireCurrentPermission(p, "ai-platform:review:use");
+                            requireCurrentPermission(p, "ai-platform:review:confirm");
                             String ticket = UUID.randomUUID().toString();
                             db.update(
                                     "INSERT INTO"
