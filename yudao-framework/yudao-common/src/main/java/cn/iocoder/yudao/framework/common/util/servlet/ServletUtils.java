@@ -99,7 +99,12 @@ public class ServletUtils {
         return StrUtil.startWithIgnoreCase(request.getContentType(), MediaType.APPLICATION_JSON_VALUE);
     }
 
+    public static boolean isOpaqueBody(HttpServletRequest request) {
+        return Boolean.TRUE.equals(request.getAttribute("yudao.forwardedOpaqueBody"));
+    }
+
     public static String getBody(HttpServletRequest request) {
+        if (isOpaqueBody(request)) return null;
         // 只有在 json 请求在读取，因为只有 CacheRequestBodyFilter 才会进行缓存，支持重复读取
         if (isJsonRequest(request)) {
             return JakartaServletUtil.getBody(request);
@@ -108,6 +113,7 @@ public class ServletUtils {
     }
 
     public static byte[] getBodyBytes(HttpServletRequest request) {
+        if (isOpaqueBody(request)) return null;
         // 只有在 json 请求在读取，因为只有 CacheRequestBodyFilter 才会进行缓存，支持重复读取
         if (isJsonRequest(request)) {
             return JakartaServletUtil.getBodyBytes(request);
@@ -120,6 +126,7 @@ public class ServletUtils {
     }
 
     public static Map<String, String> getParamMap(HttpServletRequest request) {
+        if (isOpaqueBody(request)) return java.util.Collections.emptyMap();
         return JakartaServletUtil.getParamMap(request);
     }
 

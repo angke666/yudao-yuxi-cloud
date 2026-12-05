@@ -1,0 +1,13 @@
+{
+  "h5": "built",
+  "app": "runtime resources built",
+  "mp-weixin": "built",
+  "tabs": [
+    "pages/index/index",
+    "pages/user/index"
+  ],
+  "raw_package_bytes": {
+    "main": 651467,
+    "pages-core/": 210605
+  }
+}

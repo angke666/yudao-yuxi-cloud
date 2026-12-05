@@ -1,0 +1,16 @@
+{
+  "folders": [
+    {
+      "name": "yudao-yuxi-cloud",
+      "path": "../../yudao-yuxi-cloud"
+    },
+    {
+      "name": "yudao-yuxi-admin-vue3",
+      "path": "../../yudao-yuxi-admin-vue3"
+    },
+    {
+      "name": "yudao-yuxi-agent-python",
+      "path": "../../yudao-yuxi-agent-python"
+    }
+  ]
+}

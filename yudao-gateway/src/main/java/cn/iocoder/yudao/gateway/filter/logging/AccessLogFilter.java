@@ -171,6 +171,7 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        if (exchange.getRequest().getPath().value().startsWith("/admin-api/ai-platform/studio/")) return chain.filter(exchange);
         // 将 Request 中可以直接获取到的参数，设置到网关日志
         ServerHttpRequest request = exchange.getRequest();
         AccessLog gatewayLog = new AccessLog();

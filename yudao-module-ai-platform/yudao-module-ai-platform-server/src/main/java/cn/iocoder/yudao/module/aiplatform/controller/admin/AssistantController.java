@@ -27,7 +27,7 @@ public class AssistantController {
         this.engine = engine;
     }
 
-    public record Question(String text) {
+    public record Question(String text, String model) {
         String value() {
             if (text == null || text.isBlank() || text.length() > 8000)
                 throw new ServiceException(400, "请输入 1 至 8000 个字符");
@@ -54,6 +54,24 @@ public class AssistantController {
         if (slug == null) throw new ServiceException(403, "本租户未开通此助手");
         engine.requireAgent(actor, slug);
         return slug;
+    }
+
+    private Map<String, String> modelOptions(Actor actor, String code) {
+        return actor.binding().getAssistantModels().getOrDefault(code, Map.of());
+    }
+
+    @GetMapping("/{code}/models")
+    public CommonResult<List<String>> models(@PathVariable String code) {
+        Actor actor = settings.currentActor();
+        allowed(actor, code);
+        return success(modelOptions(actor, code).keySet().stream().sorted().toList());
+    }
+
+    private String requestedModel(Actor actor, String code, Question question) {
+        if (question.model() == null || question.model().isEmpty()) return null;
+        String spec = modelOptions(actor, code).get(question.model());
+        if (spec == null) throw new ServiceException(403, "此助手未开通该模型");
+        return spec;
     }
 
     private JsonNode own(Actor actor, String code, UUID id) {
@@ -93,20 +111,13 @@ public class AssistantController {
         Actor actor = settings.currentActor();
         String slug = allowed(actor, code);
         String text = body.value();
-        return success(
-                summary(
-                        engine.request(
-                                actor,
-                                "POST",
-                                "",
-                                Map.of(
-                                        "agent_id",
-                                        slug,
-                                        "input",
-                                        text,
-                                        "title",
-                                        text.substring(0, Math.min(60, text.length()))),
-                                "chat-" + key)));
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("agent_id", slug);
+        payload.put("input", text);
+        payload.put("title", text.substring(0, Math.min(60, text.length())));
+        String model = requestedModel(actor, code, body);
+        if (model != null) payload.put("agent", Map.of("model", model));
+        return success(summary(engine.request(actor, "POST", "", payload, "chat-" + key)));
     }
 
     @PostMapping("/{code}/sessions/{id}/messages")
@@ -124,14 +135,12 @@ public class AssistantController {
                                 "user",
                                 "content",
                                 List.of(Map.of("type", "input_text", "text", body.value()))));
-        engine.request(
-                actor,
-                "POST",
-                "/" + id + "/events",
-                Map.of(
-                        "events",
-                        List.of(Map.of("type", "agent.session.input.message", "input", input))),
-                "chat-message-" + key);
+        Map<String, Object> event = new LinkedHashMap<>();
+        event.put("type", "agent.session.input.message");
+        event.put("input", input);
+        String model = requestedModel(actor, code, body);
+        if (model != null) event.put("yuxi", Map.of("mode", "follow_up", "model", model));
+        engine.request(actor, "POST", "/" + id + "/events", Map.of("events", List.of(event)), "chat-message-" + key);
         return success(true);
     }
 

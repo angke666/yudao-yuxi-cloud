@@ -1,0 +1,10 @@
+/yudao-yuxi-cloud/
+/yudao-yuxi-admin-vue3/
+/yudao-yuxi-agent-python/
+/yudao-cloud/
+/yudao-ui-admin-vue3/
+/.archify/
+**/__pycache__/
+*.pyc
+*.log
+.DS_Store

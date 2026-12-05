@@ -43,6 +43,10 @@ public class WorkshopProperties {
         private Map<@Pattern(regexp = "[a-z][a-z0-9-]{0,47}") String,
                     @Pattern(regexp = "[a-zA-Z0-9_-]{1,64}") String> assistants = new LinkedHashMap<>();
 
+        /** Public menu alias to an enabled Yuxi chat model, scoped to this tenant and assistant. */
+        private Map<String, Map<@Pattern(regexp = "[a-zA-Z0-9_-]{1,48}") String, @NotBlank String>>
+                assistantModels = new LinkedHashMap<>();
+
         @AssertTrue(message = "对话助手须独立绑定有效的引擎资源")
         public boolean isValidAssistants() {
             return assistants != null && !assistants.containsValue(null)

@@ -14,6 +14,17 @@ import org.springframework.security.config.annotation.web.configurers.AuthorizeH
 @EnableConfigurationProperties(WorkshopProperties.class)
 public class AiPlatformApplication {
     @Bean
+    public org.springframework.boot.web.servlet.FilterRegistrationBean<jakarta.servlet.Filter> nativeRequestBody() {
+        var filter = new org.springframework.boot.web.servlet.FilterRegistrationBean<jakarta.servlet.Filter>();
+        filter.setFilter((request,response,chain) -> {
+            request.setAttribute("yudao.forwardedOpaqueBody",Boolean.TRUE);
+            chain.doFilter(request,response);
+        });
+        filter.addUrlPatterns("/admin-api/ai-platform/studio/*");
+        filter.setOrder(Integer.MIN_VALUE);
+        return filter;
+    }
+    @Bean
     public AuthorizeRequestsCustomizer workshopAuthorization() {
         return new AuthorizeRequestsCustomizer() {
             @Override
@@ -21,7 +32,9 @@ public class AiPlatformApplication {
                     AuthorizeHttpRequestsConfigurer<HttpSecurity>
                                     .AuthorizationManagerRequestMatcherRegistry
                             rules) {
+                rules.requestMatchers(buildAdminApi("/ai-platform/studio/oauth/callback")).permitAll();
                 rules.requestMatchers(
+                                buildAdminApi("/ai-platform/studio/**"),
                                 buildAdminApi("/ai-platform/creation/**"),
                                 buildAdminApi("/ai-platform/assistants/**"),
                                 buildAdminApi("/ai-platform/reviews"),

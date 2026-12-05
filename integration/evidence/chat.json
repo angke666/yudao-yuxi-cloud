@@ -1,0 +1,26 @@
+{
+  "real_model": true,
+  "scenarios": [
+    {
+      "tenant": "a",
+      "assistant": "support",
+      "expected_faq": "AC-731"
+    },
+    {
+      "tenant": "b",
+      "assistant": "support",
+      "expected_faq": "BX-509"
+    },
+    {
+      "tenant": "a",
+      "assistant": "helpdesk",
+      "expected_faq": "IT-826"
+    }
+  ],
+  "multi_turn_recall": true,
+  "replayed_followup_once": true,
+  "wrong_tenant_blocked": true,
+  "wrong_employee_blocked": true,
+  "wrong_assistant_blocked": true,
+  "ungranted_role": 403
+}

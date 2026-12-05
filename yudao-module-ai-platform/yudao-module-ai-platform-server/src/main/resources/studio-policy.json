@@ -1,0 +1,2182 @@
+{
+  "menus": {
+    "chat": "AI 对话",
+    "space": "个人工作区",
+    "agents": "智能体管理",
+    "prompts": "提示词管理",
+    "models": "模型供应商",
+    "schedules": "定时任务",
+    "integration": "API 集成概览",
+    "knowledge": "知识库与文档",
+    "evaluation": "知识评测",
+    "skills": "技能管理",
+    "tools": "工具管理",
+    "mcp": "MCP 连接",
+    "analytics": "运行概览",
+    "sessions": "会话管理",
+    "usage": "模型与 Token 用量",
+    "feedback": "智能体反馈",
+    "jobs": "后台作业",
+    "settings": "引擎配置",
+    "sandbox": "个人沙箱"
+  },
+  "routes": [
+    {
+      "path": "/api/agent",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "chat:view",
+          "schedules:view",
+          "prompts:view"
+        ],
+        "POST": [
+          "agents:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/background-jobs",
+      "methods": {
+        "GET": [
+          "jobs:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/departments",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "knowledge:view",
+          "skills:view",
+          "integration:view"
+        ],
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/projects",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ],
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/scheduled-tasks",
+      "methods": {
+        "GET": [
+          "schedules:view"
+        ],
+        "POST": [
+          "schedules:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills",
+      "methods": {
+        "GET": [
+          "skills:view",
+          "agents:view",
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/backends",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "chat:view",
+          "schedules:view",
+          "prompts:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/default",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "chat:view",
+          "schedules:view",
+          "prompts:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/images",
+      "methods": {
+        "POST": [
+          "agents:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/with-skill",
+      "methods": {
+        "POST": [
+          "agents:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/check-first-run",
+      "methods": {
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/auth/initialize",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "methods": {
+        "GET": [
+          "chat:view",
+          "space:view",
+          "agents:view",
+          "prompts:view",
+          "models:view",
+          "schedules:view",
+          "integration:view",
+          "knowledge:view",
+          "evaluation:view",
+          "skills:view",
+          "tools:view",
+          "mcp:view",
+          "analytics:view",
+          "sessions:view",
+          "usage:view",
+          "feedback:view",
+          "jobs:view",
+          "settings:view",
+          "sandbox:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/profile",
+      "methods": {
+        "PUT": []
+      }
+    },
+    {
+      "path": "/api/auth/token",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/auth/upload-avatar",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/auth/users",
+      "methods": {
+        "POST": [],
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/auth/validate-username",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/dashboard/sessions",
+      "methods": {
+        "GET": [
+          "sessions:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats",
+      "methods": {
+        "GET": [
+          "analytics:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/graph/labels",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/graph/list",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/graph/stats",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/graph/subgraph",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/chunk-presets",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/generate-description",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases",
+      "methods": {
+        "GET": [
+          "knowledge:view",
+          "evaluation:view"
+        ],
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/stats",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/types",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/mention/search",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/mention/sessions",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/projects/history-candidates",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/accessible",
+      "methods": {
+        "GET": [
+          "skills:view",
+          "agents:view",
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/agent-feedback",
+      "methods": {
+        "GET": [
+          "feedback:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/config",
+      "methods": {
+        "GET": [
+          "settings:view"
+        ],
+        "POST": [
+          "settings:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/discovery",
+      "methods": {
+        "GET": [
+          "chat:view",
+          "space:view",
+          "agents:view",
+          "prompts:view",
+          "models:view",
+          "schedules:view",
+          "integration:view",
+          "knowledge:view",
+          "evaluation:view",
+          "skills:view",
+          "tools:view",
+          "mcp:view",
+          "analytics:view",
+          "sessions:view",
+          "usage:view",
+          "feedback:view",
+          "jobs:view",
+          "settings:view",
+          "sandbox:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/health",
+      "methods": {
+        "GET": [
+          "chat:view",
+          "space:view",
+          "agents:view",
+          "prompts:view",
+          "models:view",
+          "schedules:view",
+          "integration:view",
+          "knowledge:view",
+          "evaluation:view",
+          "skills:view",
+          "tools:view",
+          "mcp:view",
+          "analytics:view",
+          "sessions:view",
+          "usage:view",
+          "feedback:view",
+          "jobs:view",
+          "settings:view",
+          "sandbox:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/info",
+      "methods": {
+        "GET": [
+          "chat:view",
+          "space:view",
+          "agents:view",
+          "prompts:view",
+          "models:view",
+          "schedules:view",
+          "integration:view",
+          "knowledge:view",
+          "evaluation:view",
+          "skills:view",
+          "tools:view",
+          "mcp:view",
+          "analytics:view",
+          "sessions:view",
+          "usage:view",
+          "feedback:view",
+          "jobs:view",
+          "settings:view",
+          "sandbox:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/logs",
+      "methods": {
+        "GET": [
+          "settings:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers",
+      "methods": {
+        "GET": [
+          "mcp:view"
+        ],
+        "POST": [
+          "mcp:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/model-providers",
+      "methods": {
+        "GET": [
+          "models:view"
+        ],
+        "POST": [
+          "models:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/ready",
+      "methods": {
+        "GET": [
+          "chat:view",
+          "space:view",
+          "agents:view",
+          "prompts:view",
+          "models:view",
+          "schedules:view",
+          "integration:view",
+          "knowledge:view",
+          "evaluation:view",
+          "skills:view",
+          "tools:view",
+          "mcp:view",
+          "analytics:view",
+          "sessions:view",
+          "usage:view",
+          "feedback:view",
+          "jobs:view",
+          "settings:view",
+          "sandbox:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/tools",
+      "methods": {
+        "GET": [
+          "tools:view",
+          "agents:view",
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/agent-env",
+      "methods": {
+        "GET": [
+          "sandbox:view"
+        ],
+        "PUT": [
+          "sandbox:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/config",
+      "methods": {
+        "GET": [
+          "chat:view",
+          "space:view"
+        ],
+        "PUT": [
+          "space:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/message-activity",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/sandbox",
+      "methods": {
+        "GET": [
+          "sandbox:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/upload-image",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/workspace/directory",
+      "methods": {
+        "POST": [
+          "space:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/download",
+      "methods": {
+        "GET": [
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/file",
+      "methods": {
+        "GET": [
+          "space:view"
+        ],
+        "PUT": [
+          "space:write"
+        ],
+        "DELETE": [
+          "space:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/search",
+      "methods": {
+        "GET": [
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/tree",
+      "methods": {
+        "GET": [
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/upload",
+      "methods": {
+        "POST": [
+          "space:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/cli/sessions",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/auth/oidc/backchannel-logout",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/auth/oidc/callback",
+      "methods": {
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/auth/oidc/config",
+      "methods": {
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/auth/oidc/exchange-code",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/auth/oidc/login-url",
+      "methods": {
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/auth/oidc/logout",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/auth/users/access-options",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "knowledge:view",
+          "skills:view",
+          "integration:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/users/page",
+      "methods": {
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/dashboard/sessions/options",
+      "methods": {
+        "GET": [
+          "sessions:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/agents",
+      "methods": {
+        "GET": [
+          "analytics:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/knowledge",
+      "methods": {
+        "GET": [
+          "analytics:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/threads",
+      "methods": {
+        "GET": [
+          "sessions:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/tools",
+      "methods": {
+        "GET": [
+          "analytics:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/users",
+      "methods": {
+        "GET": [
+          "analytics:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/vms",
+      "methods": {
+        "GET": [
+          "analytics:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/files/fetch-url",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/files/import-workspace",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/files/supported-types",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/files/upload",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/accessible",
+      "methods": {
+        "GET": [
+          "knowledge:view",
+          "evaluation:view",
+          "agents:view",
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/import/prepare",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/remote/list",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/remote/prepare",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/remote/search",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/config/options",
+      "methods": {
+        "GET": [
+          "settings:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/config/update",
+      "methods": {
+        "POST": [
+          "settings:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/info/reload",
+      "methods": {
+        "POST": [
+          "settings:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/ocr/health",
+      "methods": {
+        "GET": [
+          "settings:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/ocr/options",
+      "methods": {
+        "GET": [
+          "settings:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/builtin",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/delete-batch",
+      "methods": {
+        "POST": [
+          "skills:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/dependency-options",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/tools/options",
+      "methods": {
+        "GET": [
+          "tools:view",
+          "agents:view",
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/agent-env/verify",
+      "methods": {
+        "POST": [
+          "sandbox:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/apikey/",
+      "methods": {
+        "GET": [],
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/user/apikey/apps",
+      "methods": {
+        "GET": [
+          "integration:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/sandbox/disk-usage",
+      "methods": {
+        "POST": [
+          "sandbox:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/sandbox/rebuild",
+      "methods": {
+        "POST": [
+          "sandbox:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "chat:view",
+          "schedules:view",
+          "prompts:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/files",
+      "methods": {
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ],
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/viewer/filesystem/directory",
+      "methods": {
+        "POST": [
+          "space:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/viewer/filesystem/download",
+      "methods": {
+        "GET": [
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/viewer/filesystem/file",
+      "methods": {
+        "GET": [
+          "space:view"
+        ],
+        "DELETE": [
+          "space:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/viewer/filesystem/search",
+      "methods": {
+        "GET": [
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/viewer/filesystem/tree",
+      "methods": {
+        "GET": [
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/viewer/filesystem/upload",
+      "methods": {
+        "POST": [
+          "space:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/knowledge/download",
+      "methods": {
+        "GET": [
+          "knowledge:view",
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/knowledge/file",
+      "methods": {
+        "GET": [
+          "knowledge:view",
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/workspace/knowledge/tree",
+      "methods": {
+        "GET": [
+          "knowledge:view",
+          "space:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/cli/sessions/token",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/agents/sessions",
+      "methods": {
+        "GET": [
+          "sessions:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/dashboard/stats/calls/timeseries",
+      "methods": {
+        "GET": [
+          "usage:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/oauth/callback",
+      "methods": {
+        "GET": [
+          "mcp:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/oauth/complete",
+      "methods": {
+        "POST": [
+          "mcp:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/model-providers/models/status",
+      "methods": {
+        "GET": [
+          "models:view",
+          "agents:view",
+          "chat:view",
+          "knowledge:view",
+          "evaluation:view",
+          "schedules:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/model-providers/models/v2",
+      "methods": {
+        "GET": [
+          "models:view",
+          "agents:view",
+          "chat:view",
+          "knowledge:view",
+          "evaluation:view",
+          "schedules:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/builtin/sync",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/web-tools/fetch/test",
+      "methods": {
+        "POST": [
+          "settings:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/web-tools/search/test",
+      "methods": {
+        "POST": [
+          "settings:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/search",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/knowledge/tools/find_kb_document",
+      "methods": {
+        "POST": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/knowledge/tools/list_kbs",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/knowledge/tools/open_kb_document",
+      "methods": {
+        "POST": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/knowledge/tools/query_kb",
+      "methods": {
+        "POST": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/knowledge/tools/search_file",
+      "methods": {
+        "POST": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/model-providers/models/cache/refresh",
+      "methods": {
+        "POST": [
+          "models:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/cli/sessions/{user_code}",
+      "methods": {
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/system/config/options/{key}",
+      "methods": {
+        "PUT": [
+          "settings:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/files/{file_id}",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ],
+        "DELETE": [
+          "chat:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ],
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/cli/sessions/{user_code}/approve",
+      "methods": {
+        "POST": []
+      }
+    },
+    {
+      "path": "/api/skills/personal/install-drafts/{draft_id}/confirm",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/archive",
+      "methods": {
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/attachments",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/audits",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/compress",
+      "methods": {
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/cooperation",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/events",
+      "methods": {
+        "POST": [
+          "chat:write"
+        ],
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/items",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/queue",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/receipt",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/state",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/turns",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/viewed",
+      "methods": {
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/artifacts/save",
+      "methods": {
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/artifacts/{path}",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/attachments/{file_id}",
+      "methods": {
+        "DELETE": [
+          "chat:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/inputs/{input_id}",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/runs/{run_id}",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/turns/{turn_id}",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/v1/agents/sessions/{session_id}/turns/{turn_id}/items",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/backends/{backend_id}",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "chat:view",
+          "schedules:view",
+          "prompts:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/files/{file_id}",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/auth/check-uid/{uid}",
+      "methods": {
+        "GET": []
+      }
+    },
+    {
+      "path": "/api/auth/users/{user_id}",
+      "methods": {
+        "GET": [],
+        "PUT": [],
+        "DELETE": []
+      }
+    },
+    {
+      "path": "/api/dashboard/sessions/{thread_id}",
+      "methods": {
+        "GET": [
+          "sessions:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/datasets/{dataset_id}",
+      "methods": {
+        "DELETE": [
+          "evaluation:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}",
+      "methods": {
+        "GET": [
+          "knowledge:view",
+          "evaluation:view"
+        ],
+        "PUT": [
+          "knowledge:write"
+        ],
+        "DELETE": [
+          "knowledge:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/install-drafts/{draft_id}",
+      "methods": {
+        "DELETE": [
+          "skills:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/personal/{slug}",
+      "methods": {
+        "DELETE": [
+          "skills:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/{slug}",
+      "methods": {
+        "GET": [
+          "mcp:view"
+        ],
+        "PUT": [
+          "mcp:write"
+        ],
+        "DELETE": [
+          "mcp:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/model-providers/{provider_id}",
+      "methods": {
+        "GET": [
+          "models:view"
+        ],
+        "PUT": [
+          "models:write"
+        ],
+        "DELETE": [
+          "models:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ],
+        "DELETE": [
+          "skills:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/user/apikey/{api_key_id}",
+      "methods": {
+        "GET": [],
+        "PUT": [],
+        "DELETE": []
+      }
+    },
+    {
+      "path": "/api/v1/agents/{agent_id}",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "chat:view",
+          "schedules:view",
+          "prompts:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/files/{file_id}/parse",
+      "methods": {
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/threads/{thread_id}/feedback",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/threads/{thread_id}/input-origins",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/threads/{thread_id}/navigation",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/datasets/{dataset_id}/download",
+      "methods": {
+        "GET": [
+          "evaluation:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/knowledge-bases/{kb_id}/datasets",
+      "methods": {
+        "GET": [
+          "evaluation:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/knowledge-bases/{kb_id}/runs",
+      "methods": {
+        "POST": [
+          "evaluation:write"
+        ],
+        "GET": [
+          "evaluation:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ],
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/export",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/folders",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/query",
+      "methods": {
+        "POST": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/query-params",
+      "methods": {
+        "PUT": [
+          "knowledge:write"
+        ],
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/query-test",
+      "methods": {
+        "POST": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/sample-questions",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ],
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/install-drafts/{draft_id}/confirm",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/skills/personal/{slug}/file",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/{slug}/connection",
+      "methods": {
+        "PUT": [
+          "mcp:write"
+        ],
+        "POST": [
+          "mcp:write"
+        ],
+        "DELETE": [
+          "mcp:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/{slug}/status",
+      "methods": {
+        "PUT": [
+          "mcp:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/{slug}/test",
+      "methods": {
+        "POST": [
+          "mcp:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/{slug}/tools",
+      "methods": {
+        "GET": [
+          "mcp:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/model-providers/{provider_id}/remote-models",
+      "methods": {
+        "GET": [
+          "models:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/content",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ],
+        "PUT": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/dependencies",
+      "methods": {
+        "PUT": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/enabled",
+      "methods": {
+        "PUT": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/export",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/file",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ],
+        "POST": [
+          "skills:write"
+        ],
+        "PUT": [
+          "skills:write"
+        ],
+        "DELETE": [
+          "skills:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/share-config",
+      "methods": {
+        "PUT": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/tree",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/versions",
+      "methods": {
+        "GET": [
+          "skills:view"
+        ],
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/knowledge-bases/{kb_id}/datasets/generate",
+      "methods": {
+        "POST": [
+          "evaluation:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/knowledge-bases/{kb_id}/datasets/upload",
+      "methods": {
+        "POST": [
+          "evaluation:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/add",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/batch",
+      "methods": {
+        "DELETE": [
+          "knowledge:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/exists",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/index",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/index-pending",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/parse",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/parse-pending",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/search",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/config",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/failed-chunks",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/index",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/reconcile",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/reset",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/status",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/files/{file_id}/clear",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/graph-build/files/{file_id}/status",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/knowledge-bases/{kb_id}/datasets/{dataset_id}",
+      "methods": {
+        "GET": [
+          "evaluation:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/knowledge-bases/{kb_id}/runs/{run_id}",
+      "methods": {
+        "GET": [
+          "evaluation:view"
+        ],
+        "DELETE": [
+          "evaluation:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/{doc_id}",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ],
+        "DELETE": [
+          "knowledge:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/images/{object_path}",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/versions/{version}",
+      "methods": {
+        "DELETE": [
+          "skills:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/threads/{thread_id}/turns/{turn_id}/feedback",
+      "methods": {
+        "PUT": [
+          "chat:write"
+        ],
+        "DELETE": [
+          "chat:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/threads/{thread_id}/turns/{turn_id}/references",
+      "methods": {
+        "GET": [
+          "chat:view"
+        ],
+        "POST": [
+          "chat:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/evaluation/knowledge-bases/{kb_id}/datasets/{dataset_id}/resume",
+      "methods": {
+        "POST": [
+          "evaluation:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/{doc_id}/basic",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/{doc_id}/content",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/{doc_id}/download",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/{doc_id}/markdown",
+      "methods": {
+        "GET": [
+          "knowledge:view"
+        ],
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/{doc_id}/move",
+      "methods": {
+        "PUT": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/documents/{doc_id}/reparse",
+      "methods": {
+        "POST": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/knowledge/knowledge-bases/{kb_id}/folders/{folder_id}/rename",
+      "methods": {
+        "PUT": [
+          "knowledge:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/mcp-servers/{slug}/tools/{tool_name}/toggle",
+      "methods": {
+        "PUT": [
+          "mcp:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/skills/{slug}/versions/{version}/restore",
+      "methods": {
+        "POST": [
+          "skills:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/system/resources/{kind}/{resource_id}/owner",
+      "methods": {
+        "PUT": [
+          "agents:transfer",
+          "knowledge:transfer",
+          "skills:transfer"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/{agent_id}",
+      "methods": {
+        "GET": [
+          "agents:view",
+          "chat:view",
+          "schedules:view",
+          "prompts:view"
+        ],
+        "PUT": [
+          "agents:write"
+        ],
+        "DELETE": [
+          "agents:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/background-jobs/{job_id}",
+      "methods": {
+        "GET": [
+          "jobs:view"
+        ],
+        "DELETE": [
+          "jobs:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/departments/{department_id}",
+      "methods": {
+        "GET": [],
+        "PUT": [],
+        "DELETE": []
+      }
+    },
+    {
+      "path": "/api/projects/{project_id}",
+      "methods": {
+        "PUT": [
+          "chat:write"
+        ],
+        "DELETE": [
+          "chat:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/scheduled-tasks/{job_id}",
+      "methods": {
+        "PATCH": [
+          "schedules:write"
+        ],
+        "DELETE": [
+          "schedules:delete"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/{agent_id}/prompt",
+      "methods": {
+        "GET": [
+          "prompts:view"
+        ],
+        "PATCH": [
+          "prompts:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/{agent_id}/self-skill",
+      "methods": {
+        "GET": [
+          "agents:view"
+        ],
+        "POST": [
+          "agents:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/{agent_id}/set_default",
+      "methods": {
+        "POST": [
+          "agents:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/background-jobs/{job_id}/cancel",
+      "methods": {
+        "POST": [
+          "jobs:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/scheduled-tasks/{job_id}/run-now",
+      "methods": {
+        "POST": [
+          "schedules:write"
+        ]
+      }
+    },
+    {
+      "path": "/api/scheduled-tasks/{job_id}/runs",
+      "methods": {
+        "GET": [
+          "schedules:view"
+        ]
+      }
+    },
+    {
+      "path": "/api/agent/{agent_id}/self-skill/upload",
+      "methods": {
+        "POST": [
+          "agents:write"
+        ]
+      }
+    }
+  ]
+}

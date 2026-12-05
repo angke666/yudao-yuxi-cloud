@@ -1,6 +1,8 @@
 # yudao-yuxi-cloud
 
-员工客服、内部服务台、知识与工具查询、人工确认和工单。 [集成与部署](https://github.com/angke666/yudao-yuxi-cloud/tree/workspace) · [客服与移动端接入](https://github.com/angke666/yudao-yuxi-cloud/blob/workspace/ai-business/enterprise-assistants/README.md)
+本项目的自有集成代码采用 [MIT 许可](LICENSE)。上游版权声明随源码保留；第三方依赖按各自许可使用。
+
+员工客服、内部服务台、知识与工具查询、人工确认和工单。 [集成与部署](https://github.com/angke666/yudao-yuxi-cloud/tree/main/integration) · [客服与移动端接入](https://github.com/angke666/yudao-yuxi-cloud/blob/main/integration/ai-business/enterprise-assistants/README.md)
 
 基于芋道 Cloud 的 Java 业务后端，负责租户权限、业务事务及 Yuxi 接入。
 

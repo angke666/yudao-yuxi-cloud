@@ -33,6 +33,7 @@ public class CacheRequestBodyFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        if (ServletUtils.isOpaqueBody(request)) return true;
         // 1. 校验是否为排除的 URL
         String requestURI = request.getRequestURI();
         if (StrUtil.startWithAny(requestURI, IGNORE_URIS)) {
