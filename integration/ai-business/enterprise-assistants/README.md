@@ -121,3 +121,11 @@ flowchart LR
 **可视化范围。** 角色目录与配置表单用于设计业务 Agent；协作树用于观察运行中的父子会话、委派和等待。通用拖拽节点画布仍属于旧 Java 工作流，没有纳入默认单引擎菜单。多个员工首页入口、协作树和工作流画布承担不同职责。[会话协作](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/session-cooperation.md)
 
 可在合成租户运行跨会话和协作验收。用 `check_agent_foundation.py --url "$YUXI_URL" --app-key-file "$APP_KEY_FILE" --agent "$AGENT_SLUG"` 检查明确写入、全新会话回忆和不同终端用户隔离。追加 `--delegate "$HELPDESK_SLUG" --task '设备报修服务编号是什么？' --expected IT-826` 可检查子会话实际绑定的业务角色及回执。测试会产生新的测试身份和会话并使用配置的模型。
+
+## 用户意图与助手选择
+
+员工从网页或移动端进入客服、内部服务台等入口时，Java 先检查芋道权限，再按当前租户将入口代号映射到已发布的 Agent。创建会话时，Java 将确定的 `agent_id` 传给 Yuxi。[入口与会话创建](https://github.com/angke666/yudao-yuxi-cloud/blob/v0.2.0/yudao-module-ai-platform/yudao-module-ai-platform-server/src/main/java/cn/iocoder/yudao/module/aiplatform/controller/admin/AssistantController.java#L142-L157)
+
+进入 Agent 后，Yuxi 用配置的模型、提示词、技能和工具构建执行图。模型结合会话上下文选择直接回答或发起工具调用。例如，“差旅报销上限是多少”进入内置知识库问答后，预加载的知识库技能会指导模型检索员工可读的制度，需要时打开原文。运行时在提供工具和执行调用时检查授权。[执行图](https://github.com/angke666/yudao-yuxi-agent-python/blob/v0.2.0/backend/yuxi/modules/agents/runtime/agent_backends/chatbot/graph.py#L87-L119) · [知识库技能](https://github.com/angke666/yudao-yuxi-agent-python/blob/v0.2.0/backend/yuxi/modules/extensions/skills/builtin/knowledge-base/SKILL.md) · [工具授权](https://github.com/angke666/yudao-yuxi-agent-python/blob/v0.2.0/backend/yuxi/modules/agents/runtime/middlewares/authorization.py#L45-L58)
+
+启用协作后，Agent 可用 `list_agents` 读取可调用助手的职责，再用 `create_session` 指派子任务。要提供统一的企业 AI 入口，业务方还需定义各助手的职责、问题含糊时如何追问，以及何时转人工。验收分流准确率时，应使用标有预期去向的真实业务问法；单次工具调用成功只能验证该次执行。[协作机制](https://github.com/angke666/yudao-yuxi-agent-python/blob/v0.2.0/backend/yuxi/modules/agents/runtime/middlewares/cooperation.py#L20-L30)
