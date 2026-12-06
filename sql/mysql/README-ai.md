@@ -1,6 +1,6 @@
 # AI 平台的 MySQL 初始化
 
-本文对应含托管身份功能的开发版。MySQL 保存芋道账号、角色、菜单和 Java 业务账本。Yuxi 的 PostgreSQL 由匹配版本的 app-init 初始化。
+本文对应 v0.2.0 托管身份发行版。MySQL 保存芋道账号、角色、菜单和 Java 业务账本。Yuxi 的 PostgreSQL 由匹配版本的 app-init 初始化。
 
 ## 新环境
 

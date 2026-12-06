@@ -1,6 +1,6 @@
 # Docker Compose 部署（微服务版）
 
-当前开发版的 MySQL 首装会按顺序建立芋道基础表、AI 业务表和功能菜单。已有数据卷或 System/AI 分库使用对应的增量安装命令。AI 接入服务和 Python 数据面需要单独部署。[MySQL 安装及升级范围](../../sql/mysql/README-ai.md)
+v0.2.0 的 MySQL 首装会按顺序建立芋道基础表、AI 业务表和功能菜单。已有数据卷或 System/AI 分库使用对应的增量安装命令。AI 接入服务和 Python 数据面需要单独部署。[MySQL 安装及升级范围](../../sql/mysql/README-ai.md)
 
 目标：用 Docker Compose V2 快速搭建一套可登录的体验环境，了解各组件之间的依赖关系。
 
