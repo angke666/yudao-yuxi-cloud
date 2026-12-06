@@ -73,6 +73,34 @@ class AssistantControllerTest {
     }
 
     @Test
+    void publishesOnlyConfiguredFieldsFromOneCompletedMcpTextBlock() throws Exception {
+        tenant.setToolResultFields(Map.of("lookup", Set.of("ticket", "nested", "oversize")));
+        String result = json.writeValueAsString(Map.of(
+                "ticket", "T-7", "private", "hidden", "nested", Map.of("id", 8), "oversize", "x".repeat(2001)));
+        var block = Map.of("type", "input_text", "text", result);
+        assertEquals(Map.of("ticket", "T-7"), projectedResult(List.of(block), "completed"));
+        assertEquals(Map.of("ticket", "T-7"), projectedResult(Map.of("ticket", "T-7"), "completed"));
+        assertEquals(Map.of(), projectedResult(List.of(block), "failed"));
+        assertEquals(Map.of(), projectedResult(List.of(Map.of("type", "input_text", "text", result + "{}")), "completed"));
+        assertEquals(Map.of(), projectedResult(List.of(block, block), "completed"));
+        assertEquals(Map.of(), projectedResult(List.of(Map.of("type", "input_image", "text", result)), "completed"));
+        assertEquals(Map.of(), projectedResult(List.of(Map.of("type", "input_text", "text", "{broken")), "completed"));
+        assertEquals(Map.of(), projectedResult(List.of(Map.of("type", "input_text", "text", result + " ".repeat(65536))), "completed"));
+    }
+
+    private Map<String, String> projectedResult(Object output, String status) throws Exception {
+        reads.put("/" + id, json.readTree("""
+                {"agent":{"id":"support-v1"},"status":"completed"}
+                """));
+        var items = List.of(
+                Map.of("type", "function_call_output", "status", status,
+                        "yuxi", Map.of("call_item_id", "decl-1"), "output", output),
+                Map.of("type", "function_call", "id", "decl-1", "name", "lookup", "status", "completed"));
+        reads.put("/" + id + "/items?limit=100&order=desc", json.valueToTree(Map.of("data", items)));
+        return controller.history("support", id).getData().tools().get(0).result();
+    }
+
+    @Test
     void undisclosedArgumentsRejectForgedApprovalAndStaleWaitpoints() throws Exception {
         reads.put("/" + id, json.readTree("""
           {"agent":{"id":"support-v1"},"status":"requires_action","yuxi":{"current_turn":{"id":"t",

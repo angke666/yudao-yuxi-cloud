@@ -84,6 +84,8 @@ yudao:
           create_ticket: [ticket_id, status]
 ```
 
+工具卡按公开的调用 ID 对应结果。对状态为 `completed` 且无错误的调用，Java 从 JSON 对象、JSON 字符串或单个 `input_text` 块中的 JSON 对象提取配置的标量字段。多块、非 JSON 或失败的输出保留状态和工具名。业务单据是否生效仍由业务服务的回执确定。
+
 配置示例定义员工可见范围。业务 Agent 需先在 Yuxi 注册工具并设置人工确认。每个调用只有在全部参数能完整展示、引擎也允许同意时才提供同意选项。未公布的字段、嵌套对象、过长值和原始工具输出保留在引擎侧。只有被授权的决定能通过服务端校验。每个 Java 实例的订阅并发上限可按部署资源配置；代理需逐帧转发 text/event-stream。
 
 使用 check_stream.py 的 --portal 和 --accounts 参数可以验收真实增量、断线恢复、员工角色及租户隔离。此测试使用上文的合成客服、标准模型别名和账号。
@@ -111,6 +113,8 @@ flowchart LR
      --token-file "$OWNER_TOKEN_FILE" --prefix team-v1 --model "$YUXI_MODEL_ID" \
      --definition ai-business/enterprise-assistants/business-agent.example.json
    ```
+
+   清单顶层的 `backend_id` 默认是 `ChatbotAgent`。业务有固定步骤或嵌套子图时，先将顶层后端注册并部署到目标 API 和 worker，再把清单的 `backend_id` 改为该注册标识。登录目标引擎后可从 `GET /api/agent/backends` 查看 API 已加载的标识。发布器回读已保存的后端、上下文和共享范围。同一 slug 已使用其他后端时会报告冲突，切换后端应采用新的版本前缀发布，再更新员工入口绑定。
 
 3. **开放入口。** 将返回的 `service-guide: team-v1-service-guide` 加到目标租户的 assistants 配置，按需配置模型别名。具有企业助手使用权的员工可从网页或移动选择器进入。移动应用管理可配置默认助手和多个按序命名的快捷入口，均复用同一聊天页。当前开通粒度是租户助手目录及员工使用权限；资源共享、工具执行身份和数据权限还需在引擎和业务服务中配置。
 4. **维护工具。** Python 内置工具用 `@tool` 声明并由 builtin 包显式导入；“工具管理”展示目录、参数及说明。远程业务服务可提供 MCP，在“MCP 连接”维护服务、凭据和工具开关；再在各 Agent 配置中选择需要的工具。可复用操作指南作为 Skill 管理。业务服务对写操作校验当前主体、幂等和审批，员工工具卡只发布已配置的字段。[工具开发规范](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/tools-system.md) · [MCP 配置](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/mcp-integration.md)

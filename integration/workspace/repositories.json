@@ -9,8 +9,8 @@
   {
     "path": "yudao-yuxi-agent-python",
     "upstream": "https://github.com/angke666/yudao-yuxi-agent-python.git",
-    "revision": "6b53499c2767a2b16d9cfbd6be8f89ae9f3126f4",
-    "base": "6b53499c2767a2b16d9cfbd6be8f89ae9f3126f4",
+    "revision": "bf8b88bf526ac00073b3f43b15a56e01d1fb3c60",
+    "base": "bf8b88bf526ac00073b3f43b15a56e01d1fb3c60",
     "branch": "main"
   }
 ]

@@ -39,6 +39,7 @@ def install(url, token, prefix, model, profiles=None):
     result = {}
     for kind, profile in profiles.items():
         slug = f"{prefix}-{kind}"
+        backend_id = profile.get("backend_id", "ChatbotAgent")
         context = {"model": model, "system_prompt": profile["system_prompt"], "tools": [], "mcps": [],
                    "knowledges": [], "skills": [], "preload_skills": []}
         for field in ("tools", "mcps", "knowledges", "skills", "preload_skills"):
@@ -47,11 +48,13 @@ def install(url, token, prefix, model, profiles=None):
         existing = request("GET", "/api/agent/" + slug, optional=True)
         if existing is None:
             request("POST", "/api/agent", {"slug": slug, "name": profile["name"], "description": profile.get("description", "企业单引擎创作坊"),
-                    "backend_id": "ChatbotAgent", "visibility": "shared", "share_config": sharing,
+                    "backend_id": backend_id, "visibility": "shared", "share_config": sharing,
                     "config_json": {"context": context}})
         saved = request("GET", "/api/agent/" + slug)["agent"]
+        if saved.get("backend_id") != backend_id:
+            raise RuntimeError(f"{slug}: expected backend {backend_id!r}, found {saved.get('backend_id')!r}")
         actual = saved.get("config_json", {}).get("context", {})
-        if (saved.get("visibility") != "shared" or saved.get("backend_id") != "ChatbotAgent"
+        if (saved.get("visibility") != "shared"
                 or any(actual.get(k) != v for k, v in context.items())
                 or saved.get("share_config") != sharing):
             raise RuntimeError(f"{slug}: existing definition or access scope does not match the requested installation")

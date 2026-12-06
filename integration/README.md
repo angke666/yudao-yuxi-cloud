@@ -19,6 +19,8 @@ git clone --branch v0.2.0 https://github.com/angke666/yudao-yuxi-cloud.git
 python3 yudao-yuxi-cloud/integration/workspace/checkout.py --destination .
 ```
 
+使用开发版时在上例将 `--branch v0.2.0` 改为 `--branch main`，后续命令会读取该提交随附的组件版本锁。
+
 Java 后端就在当前仓库，运行本目录 ai-business 下的程序时先进入 integration。已检出的 Java 提交确定这次发行。脚本使用该提交随附的[版本清单](workspace/repositories.json)检出匹配的 Vue 与 Python 提交，并保留后续跟随 main 升级的能力。已有工作目录仅核对版本。[多工程工作区](yudao-yuxi-vue-pro.code-workspace)
 
 新安装或已有库补装请先按[MySQL 初始化说明](../sql/mysql/README-ai.md)选择同库或分库入口。升级前备份 MySQL 和每个数据面的 PostgreSQL，停止旧 API 和 worker，使用同版本 app-init 将业务 schema 2 升至 3，再启动 v0.2.0 的各 Python 服务。回退 v0.1.0 时应使用迁移前的数据库恢复点。生产容量、会员产品和真实扣费按各自业务验收。
@@ -44,6 +46,8 @@ Path("agent-flow.mmd").write_text(compiled.get_graph().draw_mermaid(), encoding=
 ```
 
 [服务台示例的只读执行拓扑](evidence/helpdesk-flow.svg)来自该 Agent 本轮测试运行的配置快照与当前代码重新构图，包含 12 个节点和 14 条边。拓扑展示代码定义的候选执行路径。运行时的实际委派、工具结果、人工确认与模型用量分别在协作会话、工具卡和用量页面回读。默认菜单继续关闭旧 SpringAI 工作流画布。
+
+在开发分支上，可为聊天角色绑定业务工具，也可在助手发布清单中指定自己的 `backend_id`。有固定次序的业务可把编译好的子图作为父图节点；需要人工确认的工具名可通过部署变量 `YUXI_REQUIRED_APPROVAL_TOOLS` 登记。客户端通过工具卡读回已配置的业务回执字段。[自定义后端与嵌套子图示例](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/agent-backend-development.md) · [工具审批配置](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/agents/tools-system.md)
 
 接入新业务可从[可运行清单和接入流程](ai-business/enterprise-assistants/README.md#新接一个业务-agent)开始。生产部署按 Python 仓的[固定镜像发行与就绪检查](https://github.com/angke666/yudao-yuxi-agent-python/blob/main/docs/advanced/deployment.md)操作。
 

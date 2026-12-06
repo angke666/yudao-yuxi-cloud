@@ -26,8 +26,12 @@ def publish(url, token, prefix, model, faq, internal=None):
 def publish_definition(url, token, prefix, model, definition):
     """Publish one versioned business assistant with explicit resource choices."""
     fields = {"tools", "mcps", "knowledges", "skills", "preload_skills"}
-    if not isinstance(definition, dict) or set(definition) - (fields | {"code", "name", "description", "system_prompt"}):
+    if not isinstance(definition, dict) or set(definition) - (fields | {"code", "name", "description", "system_prompt", "backend_id"}):
         raise ValueError("Unknown business assistant field")
+    if "backend_id" in definition:
+        backend_id = definition["backend_id"]
+        if not isinstance(backend_id, str) or not 1 <= len(backend_id) <= 64 or backend_id != backend_id.strip():
+            raise ValueError("backend_id must be a registered backend ID of 1–64 characters without surrounding whitespace")
     code = definition.get("code")
     if not isinstance(code, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,47}", code) or len(prefix + "-" + code) > 64:
         raise ValueError("Invalid assistant code or versioned slug length")

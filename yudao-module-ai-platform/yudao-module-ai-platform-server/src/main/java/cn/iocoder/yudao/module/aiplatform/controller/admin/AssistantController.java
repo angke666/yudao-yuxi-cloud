@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.aiplatform.creation.WorkshopProperties;
 import cn.iocoder.yudao.module.aiplatform.creation.WorkshopProperties.Actor;
 import cn.iocoder.yudao.module.aiplatform.creation.YuxiSessions;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
@@ -233,13 +234,30 @@ public class AssistantController {
                     previous == null ? Map.of() : previous.result());
         if (!"function_call_output".equals(type)) return null;
         String name = previous == null ? "" : previous.name();
-        JsonNode output = item.path("output");
+        String status = item.path("status").asText();
         var published = actor.binding().getToolResultFields().getOrDefault(name, Set.of());
-        if (!published.isEmpty() && output.isTextual() && output.textValue().length() <= 65536) {
-            try { output = json.readTree(output.textValue()); }
-            catch (IOException ignored) { return new Tool(id, name, item.path("status").asText(), Map.of()); }
+        Map<String, String> result = "completed".equals(status) && !item.hasNonNull("error")
+                ? toolResultFields(item.path("output"), published) : Map.of();
+        return new Tool(id, name, status, result);
+    }
+
+    private Map<String, String> toolResultFields(JsonNode output, Set<String> published) {
+        if (published.isEmpty()) return Map.of();
+        if (output.isArray()) {
+            if (output.size() != 1 || !"input_text".equals(output.get(0).path("type").asText())) return Map.of();
+            output = output.get(0).path("text");
+            if (!output.isTextual()) return Map.of();
         }
-        return new Tool(id, name, item.path("status").asText(), output == null ? Map.of() : fields(output, published));
+        if (output.isTextual()) {
+            if (output.textValue().length() > 65536) return Map.of();
+            try {
+                output = json.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                        .readTree(output.textValue());
+            } catch (IOException ignored) {
+                return Map.of();
+            }
+        }
+        return output != null && output.isObject() ? fields(output, published) : Map.of();
     }
 
     private Approval approval(Actor actor, JsonNode session) {
