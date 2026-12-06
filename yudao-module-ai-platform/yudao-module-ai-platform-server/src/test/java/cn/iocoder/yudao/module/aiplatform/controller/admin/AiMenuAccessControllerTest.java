@@ -11,6 +11,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AiMenuAccessControllerTest {
     @Test
+    void managedTenantAcceptsNewEmployeesAndRejectsSharedServiceKeys() {
+        StudioSettings studio = new StudioSettings();
+        var one = new StudioSettings.Plane(URI.create("http://one.invalid"), "one", "a".repeat(32), null,
+                true, false, "b".repeat(32));
+        var other = new StudioSettings.Plane(URI.create("http://two.invalid"), "two", "b".repeat(32), null,
+                true, false, "c".repeat(32));
+        studio.setTenants(Map.of(1L, one));
+        assertTrue(studio.isDedicated());
+        assertEquals(StudioSettings.Provision.READY, studio.provision(new EmployeePrincipal(1, 987)));
+        assertEquals(StudioSettings.Provision.TENANT_MISSING, studio.provision(new EmployeePrincipal(2, 987)));
+        studio.setTenants(Map.of(1L, one, 2L, other));
+        assertFalse(studio.isDedicated());
+    }
+    @Test
     void contractProvisioningUsesTenantAppInsteadOfPerEmployeeKeys() {
         StudioSettings studio = new StudioSettings();
         studio.setTenants(Map.of(7L, new StudioSettings.Plane(URI.create("http://test.invalid"), "test",

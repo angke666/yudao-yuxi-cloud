@@ -15,7 +15,7 @@ class AssistantControllerTest {
     private final WorkshopProperties.Tenant tenant = new WorkshopProperties.Tenant();
     private final WorkshopProperties.Actor actor = new WorkshopProperties.Actor(5, 7, tenant);
     private final WorkshopProperties settings = new WorkshopProperties() {
-        @Override public Actor currentActor() { return actor; }
+        @Override public Actor currentActor(String space) { return actor; }
     };
     private final UUID id = UUID.randomUUID();
     private final Map<String, JsonNode> reads = new HashMap<>();

@@ -37,7 +37,8 @@ public class AiPlatformApplication {
                     AuthorizeHttpRequestsConfigurer<HttpSecurity>
                                     .AuthorizationManagerRequestMatcherRegistry
                             rules) {
-                rules.requestMatchers(buildAdminApi("/ai-platform/studio/oauth/callback")).permitAll();
+                rules.requestMatchers(buildAdminApi("/ai-platform/studio/oauth/callback"),
+                        buildAdminApi("/ai-platform/internal/authorize-run")).permitAll();
                 rules.requestMatchers(
                                 buildAdminApi("/ai-platform/studio/**"),
                                 buildAdminApi("/ai-platform/creation/**"),

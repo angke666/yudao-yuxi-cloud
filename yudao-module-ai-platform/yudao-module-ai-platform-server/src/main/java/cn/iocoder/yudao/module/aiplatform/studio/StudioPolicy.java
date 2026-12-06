@@ -69,7 +69,7 @@ public final class StudioPolicy {
         return matches(raw, method, acl::hasPermission);
     }
 
-    boolean matches(String raw, String method, java.util.function.Predicate<String> check) {
+    public boolean matches(String raw, String method, java.util.function.Predicate<String> check) {
         if (raw.contains("//")
                 || raw.indexOf('\\') >= 0
                 || raw.indexOf(';') >= 0

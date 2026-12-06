@@ -120,9 +120,15 @@ public class YuxiSessions {
         c.setConnectTimeout(8000);
         c.setReadTimeout(90000);
         c.setRequestMethod(method);
-        c.setRequestProperty("Authorization", "Bearer " + actor.binding().getAppKey());
-        c.setRequestProperty("X-End-User-Id", actor.externalUser());
-        c.setRequestProperty("X-Expected-App-Id", actor.binding().getAppId());
+        if (actor.delegation() == null) {
+            c.setRequestProperty("Authorization", "Bearer " + actor.binding().getAppKey());
+            c.setRequestProperty("X-End-User-Id", actor.externalUser());
+        } else {
+            var uri = URI.create(root + path);
+            String target = uri.getRawPath() + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery());
+            c.setRequestProperty("Authorization", "YudaoStudio " + actor.delegation().assertion(method, target, actor.space(), false));
+        }
+        c.setRequestProperty("X-Expected-App-Id", actor.expectedApp());
         return c;
     }
 
@@ -141,7 +147,7 @@ public class YuxiSessions {
             throw new ServiceException(code, message);
         }
         String actualApp = c.getHeaderField("X-App-Id");
-        if (actualApp == null || !actualApp.equals(actor.binding().getAppId()))
+        if (actualApp == null || !actualApp.equals(actor.expectedApp()))
             throw new ServiceException(502, "Yuxi APP 绑定不匹配");
     }
 }

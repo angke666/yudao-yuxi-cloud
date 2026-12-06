@@ -189,7 +189,7 @@ spring:
             - id: ai-platform-creation-api
               uri: grayLb://ai-platform-server
               predicates:
-                - Path=/admin-api/ai-platform/menu-access,/admin-api/ai-platform/creation/**,/admin-api/ai-platform/studio/**,/admin-api/ai-platform/assistants/**,/admin-api/ai-platform/mobile-app/**,/admin-api/ai-platform/reviews,/admin-api/ai-platform/reviews/**,/admin-api/ai-platform/v3/api-docs
+                - Path=/admin-api/ai-platform/menu-access,/admin-api/ai-platform/usage/mine,/admin-api/ai-platform/creation/**,/admin-api/ai-platform/studio/**,/admin-api/ai-platform/assistants/**,/admin-api/ai-platform/mobile-app/**,/admin-api/ai-platform/reviews,/admin-api/ai-platform/reviews/**,/admin-api/ai-platform/v3/api-docs
               filters:
                 - RewritePath=/admin-api/ai-platform/v3/api-docs, /v3/api-docs
             - id: ragflow-admin-api

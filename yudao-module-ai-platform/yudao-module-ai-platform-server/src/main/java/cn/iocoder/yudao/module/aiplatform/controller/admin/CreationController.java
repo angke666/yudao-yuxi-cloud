@@ -29,40 +29,40 @@ public class CreationController {
 
     @GetMapping("/kinds")
     public CommonResult<List<Creation.Kind>> kinds() {
-        return success(settings.currentActor().binding().getAgents().keySet().stream().sorted().toList());
+        return success(settings.currentActor("creation").binding().getAgents().keySet().stream().sorted().toList());
     }
 
     @PostMapping("/works")
     public CommonResult<Creation.Work> create(@RequestHeader("Idempotency-Key") UUID intent, @RequestBody Creation.Request body) {
-        return success(service.create(settings.currentActor(), intent, body));
+        return success(service.create(settings.currentActor("creation"), intent, body));
     }
 
     @GetMapping("/works")
     public CommonResult<Creation.Page> list(@RequestParam Creation.Kind kind, @RequestParam(required=false) UUID after,
             @RequestParam(defaultValue="20") int limit) {
-        return success(service.list(settings.currentActor(), kind, after, limit));
+        return success(service.list(settings.currentActor("creation"), kind, after, limit));
     }
 
     @GetMapping("/works/{id}")
     public CommonResult<Creation.Work> read(@PathVariable UUID id) {
-        return success(service.read(settings.currentActor(), id));
+        return success(service.read(settings.currentActor("creation"), id));
     }
 
     @GetMapping(value="/works/{id}/events", produces=MediaType.TEXT_EVENT_STREAM_VALUE)
     public void stream(@PathVariable UUID id, @RequestHeader(value="Last-Event-ID", required=false) String cursor,
             HttpServletResponse response) throws IOException {
-        service.stream(settings.currentActor(), id, cursor, response);
+        service.stream(settings.currentActor("creation"), id, cursor, response);
     }
 
     @PostMapping("/works/{id}/cancel")
     public CommonResult<Boolean> cancel(@PathVariable UUID id, @RequestHeader("Idempotency-Key") UUID intent) {
-        service.cancel(settings.currentActor(), id, intent);
+        service.cancel(settings.currentActor("creation"), id, intent);
         return success(true);
     }
 
     @DeleteMapping("/works/{id}")
     public CommonResult<Boolean> archive(@PathVariable UUID id) {
-        service.archive(settings.currentActor(), id);
+        service.archive(settings.currentActor("creation"), id);
         return success(true);
     }
 }

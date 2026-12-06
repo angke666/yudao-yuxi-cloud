@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.security.core.service.SecurityFrameworkService;
 import cn.iocoder.yudao.module.aiplatform.studio.StudioPolicy;
 import cn.iocoder.yudao.module.aiplatform.studio.StudioSettings;
+import cn.iocoder.yudao.module.aiplatform.security.EmployeeAccess;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -28,6 +29,7 @@ import java.util.*;
 public class StudioController {
     private final cn.iocoder.yudao.module.aiplatform.studio.StudioOAuth oauth;
     private final StudioPolicy policy;
+    private final EmployeeAccess employees;
     private final HttpClient client =
             HttpClient.newBuilder()
                     .version(HttpClient.Version.HTTP_1_1)
@@ -43,9 +45,11 @@ public class StudioController {
             ObjectMapper json,
             SecurityFrameworkService security,
             StudioPolicy policy,
+            EmployeeAccess employees,
             cn.iocoder.yudao.module.aiplatform.studio.StudioOAuth oauth) {
         this.oauth = oauth;
         this.policy = policy;
+        this.employees = employees;
         this.settings = settings;
         this.json = json;
         this.security = security;
@@ -89,35 +93,15 @@ public class StudioController {
 
     private HttpRequest.Builder request(
             StudioSettings.Binding binding, String method, String path) {
-        long now = java.time.Instant.now().getEpochSecond();
-        String assertion =
-                cn.hutool
-                        .jwt
-                        .JWT
-                        .create()
-                        .setSigner(
-                                "HS256",
-                                binding.plane()
-                                        .signingKey()
-                                        .getBytes(java.nio.charset.StandardCharsets.UTF_8))
-                        .setPayload("iss", "yudao-studio")
-                        .setPayload("aud", "yuxi-studio:" + binding.plane().instanceId())
-                        .setPayload("sub", binding.employee().uid())
-                        .setPayload("role", binding.employee().role())
-                        .setPayload(
-                                "prompt_write",
-                                security.hasPermission("ai-platform:studio:prompts:write")
-                                        && policy.canOpen("prompts", security))
-                        .setPayload("tenant", binding.tenantId())
-                        .setPayload("employee", binding.employeeId())
-                        .setPayload("method", method)
-                        .setPayload("target", path)
-                        .setPayload("jti", UUID.randomUUID().toString())
-                        .setPayload("iat", now)
-                        .setPayload("exp", now + 30)
-                        .sign();
+        String assertion = binding.assertion(method, path, "studio",
+                has(binding, "ai-platform:studio:prompts:write") && has(binding, "ai-platform:studio:prompts:view"));
         return HttpRequest.newBuilder(binding.plane().origin().resolve(path))
                 .header("Authorization", "YudaoStudio " + assertion);
+    }
+
+    private boolean has(StudioSettings.Binding binding, String permission) {
+        return binding.plane().managedIdentity() ? employees.has(binding.employeeId(), permission)
+                : security.hasPermission(permission);
     }
 
     private static void redactDefinition(com.fasterxml.jackson.databind.JsonNode node) {
@@ -151,11 +135,19 @@ public class StudioController {
             })
     public void forward(HttpServletRequest in, HttpServletResponse out) throws IOException {
         var binding = settings.current();
+        if (binding.plane().managedIdentity()) {
+            long department = employees.departmentOfActive(binding.employeeId());
+            String role = has(binding, "ai-platform:studio:instance:manage") ? "superadmin"
+                    : has(binding, "ai-platform:studio:resources:manage") ? "admin" : "user";
+            binding = new StudioSettings.Binding(binding.tenantId(), binding.employeeId(), binding.plane(),
+                    new StudioSettings.Member(binding.employee().uid(), role), department);
+        }
         String marker = "/ai-platform/studio";
         String raw = in.getRequestURI();
         String path = raw.substring(raw.indexOf(marker) + marker.length());
         String method = in.getMethod();
-        if (!policy.allows(path, method, security)) {
+        var principal = binding;
+        if (!policy.matches(path, method, permission -> has(principal, permission))) {
             denied(out);
             return;
         }
@@ -191,11 +183,11 @@ public class StudioController {
             boolean agentProjection =
                     (canonicalPath.equals("/api/agent")
                                     || canonicalPath.matches("/api/agent/[^/]+(?:/set_default)?"))
-                            && (!policy.canOpen("agents", security)
-                                    || !policy.canOpen("prompts", security));
+                            && (!has(binding, "ai-platform:studio:agents:view")
+                                    || !has(binding, "ai-platform:studio:prompts:view"));
             if (method.equals("GET")
                     && path.equals("/api/system/tools")
-                    && !policy.canOpen("tools", security)) path = "/api/system/tools/options";
+                    && !has(binding, "ai-platform:studio:tools:view")) path = "/api/system/tools/options";
             String query = in.getQueryString();
             var upstream = request(binding, method, path + (query == null ? "" : "?" + query));
             for (String h :

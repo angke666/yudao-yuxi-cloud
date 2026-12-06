@@ -64,7 +64,7 @@ public class AssistantController {
     @GetMapping("/catalog")
     public CommonResult<List<String>> catalog() {
         return success(
-                settings.currentActor().binding().getAssistants().keySet().stream()
+                settings.currentActor("assistant").binding().getAssistants().keySet().stream()
                         .sorted()
                         .toList());
     }
@@ -73,7 +73,7 @@ public class AssistantController {
 
     @GetMapping("/catalog/entries")
     public CommonResult<List<CatalogEntry>> entries() {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         var bySlug = new HashMap<String, JsonNode>();
         for (JsonNode agent : engine.agentDirectory(actor)) bySlug.put(agent.path("id").asText(), agent);
         List<CatalogEntry> result = new ArrayList<>();
@@ -98,7 +98,7 @@ public class AssistantController {
 
     @GetMapping("/{code}/models")
     public CommonResult<List<String>> models(@PathVariable String code) {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         allowed(actor, code);
         return success(modelOptions(actor, code).keySet().stream().sorted().toList());
     }
@@ -128,7 +128,7 @@ public class AssistantController {
 
     @GetMapping("/{code}/sessions")
     public CommonResult<List<Session>> list(@PathVariable String code) {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         String slug = allowed(actor, code);
         List<Session> rows = new ArrayList<>();
         for (JsonNode s :
@@ -144,7 +144,7 @@ public class AssistantController {
             @PathVariable String code,
             @RequestHeader("Idempotency-Key") UUID key,
             @RequestBody Question body) {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         String slug = allowed(actor, code);
         String text = body.value();
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -162,7 +162,7 @@ public class AssistantController {
             @PathVariable UUID id,
             @RequestHeader("Idempotency-Key") UUID key,
             @RequestBody Question body) {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         own(actor, code, id);
         var input =
                 List.of(
@@ -182,7 +182,7 @@ public class AssistantController {
 
     @GetMapping("/{code}/sessions/{id}")
     public CommonResult<History> history(@PathVariable String code, @PathVariable UUID id) {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         JsonNode session = own(actor, code, id);
         return success(history(actor, id, session));
     }
@@ -266,7 +266,7 @@ public class AssistantController {
     @PostMapping("/{code}/sessions/{id}/approval")
     public CommonResult<Boolean> decide(@PathVariable String code, @PathVariable UUID id,
             @RequestHeader("Idempotency-Key") UUID key, @RequestBody Review review) {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         JsonNode session = own(actor, code, id);
         if (review.decisions() == null || review.decisions().isEmpty() || review.decisions().size() > 100)
             throw new ServiceException(400, "请选择每个工具的处理方式");
@@ -302,7 +302,7 @@ public class AssistantController {
     @PostMapping("/{code}/sessions/{id}/events")
     public void events(@PathVariable String code, @PathVariable UUID id, @RequestBody Subscription request,
             HttpServletRequest servletRequest, HttpServletResponse response) throws IOException {
-        Actor actor = settings.currentActor();
+        Actor actor = settings.currentActor("assistant");
         JsonNode session = own(actor, code, id);
         String cursor = request.cursor();
         if (cursor != null && (cursor.length() > 150 || !cursor.matches("[0-9.\\-]+")))
