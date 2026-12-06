@@ -4,7 +4,7 @@
 
 ## 从新租户开始
 
-1. 平台管理员在芋道创建套餐和租户，部署该租户专属的 Yuxi 实例。各租户独立存储和运行动作。将 Java、网关和前端一并升级。执行已有工作台、创作坊、助手及合同结构脚本，然后在相同的 System 和 AI 数据源按各自的表安装 `sql/mysql/ai-platform-managed-usage.sql`。其中 `ai_platform_usage_source` 属于 AI 数据源，菜单属于 System。
+1. 在 Java 仓按 `sql/mysql/README-ai.md` 完成初始化。标准 Compose 首装按清单加载基础和 AI 表；已有库用增量入口，分库时分别生成 `system` 和 `ai` SQL。完成菜单注册后，平台管理员在芋道创建套餐和租户，部署该租户专属的 Yuxi 实例。
 2. 为每套数据面生成互相独立的身份签名密钥、执行回查密钥及实例 ID。API 配置 `YUXI_INSTANCE_ID`、`YUXI_STUDIO_TENANT_ID`、`YUXI_STUDIO_SIGNING_KEY`。API 和 worker 均配置相同实例和租户 ID、`YUXI_YUDAO_AUTHZ_KEY` 及 `YUXI_YUDAO_AUTHZ_URL`，回查地址指向 Java 服务的 `/admin-api/ai-platform/internal/authorize-run`。worker 只需要回查密钥。生产环境将引擎和此回查服务放在受控网络内并使用 HTTPS。
 3. 运行新镜像的标准 app-init，再启动同版本 API 和 worker。业务 schema 从 2 升到 3，知识库 schema 为 2。升级前先保存数据库，v0.1.0 与业务 schema 3 应使用各自匹配的数据面。
 4. 用以下配置发布租户入口。模型和共享的写作 Agent 可由获得对应管理权限的租户管理员在芋道工作台设置。初次授权和模型发布均独立于员工开户。
@@ -57,3 +57,10 @@ python3 ai-business/managed-identity/check.py --portal "$PORTAL_URL" --accounts 
 四条回执均已确认。Java API 和 PostgreSQL 按员工、空间、Run、操作逐条一致，共 37,414 Token，本地测试价为 0.37414000 CNY。另一名员工无法读取这三个会话。停止专属测试 worker、提交新任务、通过 System 撤销助手权限后再恢复 worker，入口返回 403，原已排队任务失败，模型操作数为 0。浏览器从正常网关登录、打开“我的模型用量”看到了三个应用的流水。上述数字是合成输入的实测样本。
 
 常用门户独立运行 v0.1.0。验证机上的新租户服务在验收后停止，数据库、配置和复验资料保留，以免第三套完整数据面争用日常服务内存。
+
+## 跨工程代码约定
+
+- Java 从已认证的 System 上下文取得租户和员工。页面可见、按钮可用及业务对象可操作各有对应检查，敏感写入和恢复执行需在服务端复核。员工用量查询限定本人和租户。
+- Python 保留模型事实和用量完整性。Java 在持久化入账后确认对应版本。新增计费路径要覆盖重复投递、缺失用量、错误员工和错误租户。
+- PC 和移动端使用服务端公布的助手、模型与权限。增加功能时分别验收浏览器、独立 H5、目标构建和真机；记录实际测到的终端。
+- 修改网关、SQL 或菜单时，将页面组件、接口路由、权限标识和数据库安装清单一并核对。Java 使用模块的 Maven 测试，Python 使用 Ruff、pytest 及真实 PostgreSQL 迁移测试，Vue 使用类型检查、ESLint、Prettier 和组件测试。

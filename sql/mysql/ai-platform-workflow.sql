@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS ai_platform_usage_sync (
  run_id CHAR(36) PRIMARY KEY, next_poll_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
  KEY ix_usage_pending (next_poll_at,run_id)
 ) ENGINE=InnoDB;
+-- @database system
 INSERT INTO system_menu(name,permission,type,sort,parent_id,path,icon,component,component_name,keep_alive)
 SELECT '合同审核','ai-platform:review:use',2,2,m.id,'reviews','ep:document','ai-platform/review/index','ContractReview',0
 FROM system_menu m WHERE m.path='/ai-workshop' AND m.deleted=0

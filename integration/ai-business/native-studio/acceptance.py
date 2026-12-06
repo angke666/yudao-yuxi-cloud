@@ -50,7 +50,6 @@ def exercise(portal, accounts):
     ):
         deny("a-studio", endpoint)
     deny("a-studio", "agent", "POST", json={"name": "无创建权限的验收请求"})
-    deny("a-studio", "agent/native-workspace-example", "DELETE")
 
     result = {
         "native_roles": {k: v["role"] for k, v in people.items()},
@@ -119,6 +118,7 @@ def exercise(portal, accounts):
             "config_json": cfg,
         },
     )
+    deny("a-studio", "agent/" + slug, "DELETE")
     cfg["context"]["system_prompt"] = "使用中文简洁回答。"
     api(manager, "PUT", "agent/" + slug, json={"config_json": cfg})
     assert (
@@ -222,6 +222,8 @@ def exercise(portal, accounts):
     assert origins.status_code == 200 and isinstance(nav, dict)
     result["native_history_web_scope"] = True
     result["knowledge"] = {"upload": True, "indexed": True, "retrieval_found_marker": True}
+    failures = {path: value for path, value in result["reads"].items() if value != "ok"}
+    assert not failures, failures
     return result
 
 

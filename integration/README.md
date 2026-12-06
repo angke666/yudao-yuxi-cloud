@@ -21,6 +21,8 @@ python3 yudao-yuxi-cloud/integration/workspace/checkout.py --destination .
 
 Java 后端就在当前仓库，运行本目录 ai-business 下的程序时先进入 integration。已检出的 Java 提交确定这次发行。脚本使用该提交随附的[版本清单](workspace/repositories.json)检出匹配的 Vue 与 Python 提交，并保留后续跟随 main 升级的能力。已有工作目录仅核对版本。[多工程工作区](yudao-yuxi-vue-pro.code-workspace)
 
+上面的检出命令还原公开的 `v0.1.0`。本地托管开发版使用包含 `sql/mysql/ai-platform-managed-usage.sql` 的 Java 接入服务、包含个人用量页面的 Vue 门户，以及支持业务 schema 3 的 Yuxi 引擎。开发中的代码仅在本地提交时，使用当前 Java 开发检出并配套本地 Vue `ba79a18bb11f`、Python `ed98a549a236` 构建。安装步骤见[开发版 MySQL 说明](../sql/mysql/README-ai.md)和[托管员工接入](ai-business/managed-identity/README.md)。
+
 ## 默认功能和升级
 
 默认 Maven 配置及网关使用 Python 引擎。新建 MySQL 的基线将旧 SpringAI 目录禁用。已有部署选择默认模式时，在 System 数据源执行 `sql/mysql/ai-platform-default-menus.sql`，再通过套餐和角色分配工作台、创作坊与移动入口。旧子菜单、历史数据和单项设置均保留。明确选择旧 Java AI 的部署需要构建 `-Plegacy-ai`、运行对应服务、配置网关 `YUDAO_LEGACY_AI_ROUTES=true`，并在菜单管理中启用原目录及所需授权。

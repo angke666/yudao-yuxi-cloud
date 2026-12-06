@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS ai_platform_usage_source (
  engine_run_id VARCHAR(64) COLLATE utf8mb4_bin NOT NULL, thread_id VARCHAR(255) NOT NULL,
  agent VARCHAR(128), PRIMARY KEY (tenant_id,engine_app,engine_run_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- @database system
 -- Assign the personal ledger to employee packages explicitly. The two role-ceiling permissions
 -- are for trusted administrators of dedicated planes, in addition to individual menu actions.
 SET @workshop=(SELECT id FROM system_menu WHERE path='/ai-workshop' AND parent_id=0 AND deleted=0);

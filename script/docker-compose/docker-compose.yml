@@ -57,6 +57,18 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: ../../sql/mysql
+        target: /opt/yudao/sql/mysql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/ai-platform-install.sql
+        target: /docker-entrypoint-initdb.d/02-ai-platform.sql
+        read_only: true
+        bind:
+          create_host_path: false
     # 默认不对宿主机开放；需要本机客户端连接时，取消注释（避免与本机已有 3306 冲突）
     # ports:
     #   - "127.0.0.1:13306:3306"

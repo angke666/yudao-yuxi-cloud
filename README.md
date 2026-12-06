@@ -1,5 +1,7 @@
 # yudao-yuxi-cloud
 
+本地开发版支持工作台、创作坊和助手的芋道托管身份及员工用量账本。新环境先选同库或分库安装，然后配置专属数据面并授权。公开的 `v0.1.0` 使用合同助手试算与原工作台映射。[数据库安装](sql/mysql/README-ai.md) · [托管新租户](integration/ai-business/managed-identity/README.md)
+
 本项目的自有集成代码采用 [MIT 许可](LICENSE)。上游版权声明随源码保留；第三方依赖按各自许可使用。
 
 员工客服、内部服务台、知识与工具查询、人工确认和工单。 [集成与部署](https://github.com/angke666/yudao-yuxi-cloud/tree/main/integration) · [客服与移动端接入](https://github.com/angke666/yudao-yuxi-cloud/blob/main/integration/ai-business/enterprise-assistants/README.md)

@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "creation/acceptanc
 from verify import Staff
 
 
-def pages(menus):
+def pages(menus, in_ai=False):
     for menu in menus:
         component = (menu.get("component") or "").split("?", 1)[0]
         if component == "ai-platform/studio/index":
@@ -20,12 +20,16 @@ def pages(menus):
         elif component in ENTRIES:
             key, path = ENTRIES[component]
             yield menu["name"], key, path
-        yield from pages(menu.get("children") or [])
+        elif component and (in_ai or component.startswith("ai-platform/")):
+            yield menu["name"], "unknown", component
+        nested = in_ai or menu.get("path", "").strip("/") in {"ai-workshop", "ai-studio", "mobile-ops"}
+        yield from pages(menu.get("children") or [], nested)
 
 
 ENTRIES = {"ai-platform/creation/index": ("creation", "/creation/kinds"),
            "ai-platform/assistant/index": ("assistants", "/assistants/catalog/entries"),
            "ai-platform/review/index": ("reviews", "/reviews"),
+           "ai-platform/usage/index": ("usage", "/usage/mine"),
            "mobile-app/settings/index": ("mobile", "/mobile-app/settings")}
 
 
@@ -42,7 +46,10 @@ def check(portal, account):
         access = read("/ai-platform/menu-access")
         rows = []
         for name, feature, path in pages(menus):
-            if not access.get(feature, feature == "mobile"):
+            if feature == "unknown":
+                rows.append((name, f"入口异常 未登记的组件 {path}"))
+                continue
+            if not access.get(feature, feature in {"mobile", "usage"}):
                 rows.append((name, "未配置，门户隐藏"))
                 continue
             try:
@@ -62,7 +69,12 @@ if __name__ == "__main__":
     parser.add_argument("--portal", required=True)
     parser.add_argument("--accounts", type=Path, required=True, help="Private synthetic account fixture file")
     parser.add_argument("--account", required=True, help="Key of the authorized account in this fixture")
+    parser.add_argument("--expect-entry", action="append", help="Expected accessible page name; repeat for the complete fixture set")
     args = parser.parse_args()
     result = check(args.portal, json.loads(args.accounts.read_text())[args.account])
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.expect_entry is not None:
+        actual = sorted(name for name, status in result if status.startswith("可进入"))
+        if actual != sorted(args.expect_entry):
+            raise SystemExit(f"入口不匹配：期望 {sorted(args.expect_entry)}，实际 {actual}")
     sys.exit(any(status.startswith("入口异常") for _, status in result))

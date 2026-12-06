@@ -1,5 +1,7 @@
 # Docker Compose 部署（微服务版）
 
+当前开发版的 MySQL 首装会按顺序建立芋道基础表、AI 业务表和功能菜单。已有数据卷或 System/AI 分库使用对应的增量安装命令。AI 接入服务和 Python 数据面需要单独部署。[MySQL 安装及升级范围](../../sql/mysql/README-ai.md)
+
 目标：用 Docker Compose V2 快速搭建一套可登录的体验环境，了解各组件之间的依赖关系。
 
 包含：`gateway` 网关、`system-server`、`infra-server`、前端 Nginx、MySQL、Redis，以及可选的内置 Nacos。仅用于入门体验与测试，不是生产高可用方案；其他业务服务、SkyWalking、XXL-Job 等不在本编排中。
@@ -20,7 +22,7 @@ script/docker-compose
 
 | 服务 | 镜像 | 说明 |
 | --- | --- | --- |
-| `mysql` | `mysql:8.4` | 首次启动导入 `sql/mysql/ruoyi-vue-pro.sql`，数据卷 `yudao-cloud_mysql-data` |
+| `mysql` | `mysql:8.4` | 首次启动导入基础 SQL 和 AI 安装清单，数据卷 `yudao-cloud_mysql-data` |
 | `redis` | `redis:7.4-alpine` | 开启密码与 AOF，数据卷 `yudao-cloud_redis-data` |
 | `nacos` | `nacos/nacos-server:v3.0.3` | 可选（profile `nacos`），单机 + 嵌入式存储，数据卷 `yudao-cloud_nacos-data` |
 | `gateway` | `yudao-gateway:${IMAGE_TAG}` | 由 `yudao-gateway/Dockerfile` 构建，端口 48080，Nacos 服务名 `gateway-server` |
@@ -165,14 +167,14 @@ docker compose down
 ## 数据库初始化说明
 
 - SQL 只在 `mysql-data` 数据卷为空（首次启动）时执行一次；之后修改 SQL 文件、`.env` 中的 `MYSQL_*` 账号密码，都不会作用于已有数据库。
-- 首次导入中途失败（例如容器被强制停止），数据卷会处于半初始化状态，需要确认数据可丢弃后执行 `docker compose down`、`docker volume rm yudao-cloud_mysql-data` 再重新启动。
+- 首次导入中断时检查 MySQL 日志及实际表结构。基础转储已成功、仅 AI 增量失败时，可直接按[已有库补装](../../sql/mysql/README-ai.md)重跑增量。基础转储也未完成时，应恢复备份或使用新的空卷。
 - 已有数据卷升级到新版本时，SQL 不会自动执行。请先备份，再手动执行对应的升级 SQL，例如：
 
 ```shell
 docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < /path/to/upgrade.sql
 ```
 
-- 使用外部 MySQL 时：自行导入 `sql/mysql/ruoyi-vue-pro.sql`，删除 `docker-compose.yml` 中的 `mysql` 服务及各服务对它的 `depends_on`，并把 `x-app-env` 中的 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改为外部地址；容器内的 `127.0.0.1` 指向容器自身，不是宿主机。
+- 使用外部 MySQL 时：按[空库与增量安装步骤](../../sql/mysql/README-ai.md)建立数据库，删除 `docker-compose.yml` 中的 `mysql` 服务及各服务对它的 `depends_on`，并把 `x-app-env` 中的 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改为外部地址；容器内的 `127.0.0.1` 指向容器自身，不是宿主机。
 
 ## 其他分支同步替换点
 

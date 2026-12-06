@@ -60,6 +60,9 @@ python3 ai-business/enterprise-assistants/check_chat.py
 python3 ai-business/enterprise-assistants/check_mobile.py --portal "$PORTAL_URL" --accounts "$TEST_ACCOUNTS"
 ```
 
+独立 uni-app H5 需要单独运行浏览器验收。部署 `dist/build/h5` 并确认构建时配置的 API 网关可达后，运行 `python3 ai-business/enterprise-assistants/check_uni_h5.py --h5 "$H5_URL" --accounts "$TEST_ACCOUNTS"`。脚本使用合成租户的企业客服、`standard` 模型和已登记的售后编号，完成登录、选择模型、首轮回答与同会话追问。微信和 App 的实际设备验收另行记录。
+
+
 
 ## 模型选择
 
