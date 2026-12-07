@@ -1,4 +1,6 @@
-# yudao-yuxi-vue-pro
+# 三仓集成与部署
+
+本目录是后端仓内直接维护的集成源码，不再从外层资料仓导出。项目总览见[后端 README](../README.md)；版本锁、业务模板和验收程序的变更在后端仓提交，历史调研不作为运行依赖。
 
 基于芋道 Cloud、芋道 Vue 3 和 Yuxi 的企业 Agent 应用框架。产品自有集成与示例使用 [MIT 许可](LICENSE)，上游版权声明、依赖与模型的许可分别保留。三个公开仓库使用 `main` 开发。
 
@@ -13,8 +15,8 @@
 ## 取得匹配的三个工程
 
 ```sh
-mkdir yudao-yuxi-vue-pro
-cd yudao-yuxi-vue-pro
+mkdir yudao-yuxi
+cd yudao-yuxi
 git clone --branch v0.2.0 https://github.com/angke666/yudao-yuxi-cloud.git
 python3 yudao-yuxi-cloud/integration/workspace/checkout.py --destination .
 ```

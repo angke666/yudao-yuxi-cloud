@@ -52,8 +52,8 @@ def main():
     parser.add_argument(
         "--destination",
         type=Path,
-        default=ROOT,
-        help="Parent directory of the component checkouts",
+        default=ROOT.parent.parent,
+        help="Parent directory of the component checkouts (defaults to the backend repository's parent)",
     )
     args = parser.parse_args()
     args.destination.mkdir(parents=True, exist_ok=True)

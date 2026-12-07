@@ -1,14 +1,4 @@
-/yudao-yuxi-cloud/
-/yudao-yuxi-admin-vue3/
-/yudao-yuxi-agent-python/
-/yudao-cloud
-/yudao-ui-admin-vue3
-/.archify/
 **/__pycache__/
 *.pyc
 *.log
 .DS_Store
-
-# Architecture render byproducts; the .html/.svg diagrams themselves stay tracked
-/architecture/*.png
-/architecture/*.delivery.json

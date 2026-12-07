@@ -2,6 +2,13 @@
 
 基于芋道 Cloud `master-jdk17` 的二开仓：Java 侧负责租户、员工身份、菜单权限、业务事务与 Yuxi 引擎接入。配套管理前端在 `yudao-yuxi-admin-vue3`，Agent 与知识引擎在 `yudao-yuxi-agent-python`；两者的实现细节不在本文件范围。
 
+## 仓库与目录
+
+- 本仓、`../yudao-yuxi-admin-vue3`、`../yudao-yuxi-agent-python` 是平级独立 Git 仓；父目录只是普通文件夹，不另设资料总仓。
+- 项目总说明在 `README.md`，跨仓集成源码直接维护在 `integration/`。不要从旧总仓重导出覆盖这里，也不依赖旧总仓的 `workspace/`、研究资料或绝对路径。
+- `integration/workspace/repositories.json` 只锁前端与引擎，后端版本由当前提交确定。更新配套版本时先验证子仓提交可取得，再更新本仓这一份锁。
+- `python3 integration/workspace/checkout.py` 默认在后端的同级目录恢复配套检出；已有目录只核对版本，不覆盖改动。修改恢复脚本后运行 `python3 -m unittest discover -s integration/workspace -p 'test_*.py'`。
+
 ## 按任务范围加载
 
 - 只改文案、注释或单文件逻辑：读本文件加被改文件即可。
@@ -65,7 +72,7 @@
 - `yudao-module-ragflow/` 已被 `a95eda818` 纳入版本管理，但**仍然不在根 `pom.xml` 的 `<modules>` 里**：根 `mvn package` 和 CI 都不会构建它，`yudao-server` 与 `script/docker-compose` 也没有它。要构建用 `mvn -f yudao-module-ragflow/pom.xml package`；该模块 README 写的 `mvn -pl yudao-module-ragflow ...` 依赖它先被登记进 `<modules>`，当前状态下未验证能否选中。是否接进聚合构建由用户决定，不要顺手改根 pom。
 - 网关里 `ragflow-admin-api` 路由带 `LegacyAi=${YUDAO_LEGACY_AI_ROUTES:false}` 断言，默认关闭；只加路由不会让 `/admin-api/ragflow/**` 生效。
 - `sql/mysql/ragflow-*.sql`、`sql/mysql/ai1-*.sql` 与 `yudao-module-ragflow/acceptance/` 同批入库，但没有接入 `ai-platform-install.sql` 清单，也不在 Docker Compose 的首装流程里；这些脚本的执行顺序只写在 `yudao-module-ragflow/README.md`。
-- 本仓是浅克隆：`.git/shallow` 里有自有快照根 `6a89d3163` 和上游 tip `762b2531a`。`upstream/master-jdk17` 只取了 depth 1，因此 `git merge-base HEAD upstream/master-jdk17` 直接失败、`git rev-list HEAD ^upstream/master-jdk17` 会列出全部提交。看自有改动只用 `git diff --name-only upstream/master-jdk17 HEAD`。
+- 干净检出可能是浅克隆，也未必配置了 `upstream`。比较上游前先确认本地引用与历史是否齐全；不能把浅历史上的 `merge-base` 失败当成没有共同来源。有对应引用时用 `git diff --name-only upstream/master-jdk17 HEAD` 比较工作树。
 - HEAD 里那条 3059 提交的上游历史是 **JDK 8 线**（tip `6f7585072` 的 `revision` 是 `2026.11-jdk8-SNAPSHOT`），但工作树对齐上游 **master-jdk17**（143 文件差异）。别用 `git log` 里的上游提交推断当前代码来自哪个 JDK 分支。
 - `main` 由三个根提交合并而来（`c5281bbd7` 有三个父提交），提交图不代表线性 fork 历史。
 - `yudao-module-hrm`/`-fms`/`-pms`/`-oa`/`-im`/`-mes`/`-wms` 都是上游模块，不是自有业务模块。
