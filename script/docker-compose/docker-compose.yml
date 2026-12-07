@@ -69,6 +69,38 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      # 仅挂 01+02 起库只有 56 张表；下列脚本补上原 AI 兼容表与 RAGFlow 表、菜单，凑齐本机在用的 97 张。
+      # 顺序按 yudao-module-ragflow/README.md 的手工序列编号，前缀数字即 entrypoint 的执行次序。
+      - type: bind
+        source: ../../sql/mysql/ai1-integration-schema.sql
+        target: /docker-entrypoint-initdb.d/03-ai1-schema.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/ragflow-integration.sql
+        target: /docker-entrypoint-initdb.d/04-ragflow.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/ragflow-native-menus.sql
+        target: /docker-entrypoint-initdb.d/05-ragflow-menus.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/ragflow-answer-artifacts.sql
+        target: /docker-entrypoint-initdb.d/06-ragflow-artifacts.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/ai1-original-entries.sql
+        target: /docker-entrypoint-initdb.d/07-ai1-entries.sql
+        read_only: true
+        bind:
+          create_host_path: false
     # 默认不对宿主机开放；需要本机客户端连接时，取消注释（避免与本机已有 3306 冲突）
     # ports:
     #   - "127.0.0.1:13306:3306"

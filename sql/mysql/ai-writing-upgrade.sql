@@ -1,9 +1,12 @@
 -- 用于已经导入 AI 表结构及基础数据字典的 MySQL 库。
--- 如果 ai_write 已有 scene_params，跳过该列的建表变更。
-SET @ai_write_ddl = IF(EXISTS (
+-- 库里没有 ai_write 表时整段 DDL 跳过（只判列会在空库上抛 1146）；已有 ai_write 但缺 scene_params 时按原逻辑补列。
+SET @ai_write_ddl = IF(NOT EXISTS (
+    SELECT 1 FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ai_write'
+), 'DO 0', IF(EXISTS (
     SELECT 1 FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ai_write' AND COLUMN_NAME = 'scene_params'
-), 'DO 0', 'ALTER TABLE `ai_write` ADD COLUMN `scene_params` varchar(1000) DEFAULT NULL COMMENT ''场景参数'' AFTER `language`');
+), 'DO 0', 'ALTER TABLE `ai_write` ADD COLUMN `scene_params` varchar(1000) DEFAULT NULL COMMENT ''场景参数'' AFTER `language`'));
 
 PREPARE ai_write_ddl FROM @ai_write_ddl;
 EXECUTE ai_write_ddl;
