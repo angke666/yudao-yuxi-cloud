@@ -2,8 +2,8 @@
   {
     "path": "yudao-yuxi-admin-vue3",
     "upstream": "https://github.com/angke666/yudao-yuxi-admin-vue3.git",
-    "revision": "4a85e7b33d6929b38d41a8b276a92a9f58460abe",
-    "base": "4a85e7b33d6929b38d41a8b276a92a9f58460abe",
+    "revision": "9405ef1f40a2b91cc4a7d148d38cab268c6ded4e",
+    "base": "9405ef1f40a2b91cc4a7d148d38cab268c6ded4e",
     "branch": "main"
   },
   {
