@@ -32,7 +32,7 @@ python3 yudao-yuxi-cloud/integration/workspace/checkout.py --destination .
 
 恢复脚本按后端提交随附的[版本锁](integration/workspace/repositories.json)取得匹配的前端和引擎；已有目录只核对版本，不覆盖改动或切换分支。后端版本由当前检出的提交确定，不在自己的组件锁里重复锁定自己。
 
-复现公开稳定版时将 `main` 换成 `v0.2.0`。稳定版与开发分支的功能及验证范围分别见[发行验证](integration/VALIDATION.md)，不要混用不同版本的 API、worker 和数据库初始化程序。[三个工程的编辑器工作区](integration/yudao-yuxi-vue-pro.code-workspace)
+复现公开稳定版时将 `main` 换成 `v0.2.0`。稳定版与开发分支的功能及验证范围分别见[发行验证](integration/VALIDATION.md)，不要混用不同版本的 API、worker 和数据库初始化程序。[三个工程的编辑器工作区](integration/yudao-yuxi.code-workspace)
 
 ## 代码结构
 

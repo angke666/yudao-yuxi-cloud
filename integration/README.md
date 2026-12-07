@@ -23,7 +23,7 @@ python3 yudao-yuxi-cloud/integration/workspace/checkout.py --destination .
 
 使用开发版时在上例将 `--branch v0.2.0` 改为 `--branch main`，后续命令会读取该提交随附的组件版本锁。
 
-Java 后端就在当前仓库，运行本目录 ai-business 下的程序时先进入 integration。已检出的 Java 提交确定这次发行。脚本使用该提交随附的[版本清单](workspace/repositories.json)检出匹配的 Vue 与 Python 提交，并保留后续跟随 main 升级的能力。已有工作目录仅核对版本。[多工程工作区](yudao-yuxi-vue-pro.code-workspace)
+Java 后端就在当前仓库，运行本目录 ai-business 下的程序时先进入 integration。已检出的 Java 提交确定这次发行。脚本使用该提交随附的[版本清单](workspace/repositories.json)检出匹配的 Vue 与 Python 提交，并保留后续跟随 main 升级的能力。已有工作目录仅核对版本。[多工程工作区](yudao-yuxi.code-workspace)
 
 新安装或已有库补装请先按[MySQL 初始化说明](../sql/mysql/README-ai.md)选择同库或分库入口。升级前备份 MySQL 和每个数据面的 PostgreSQL，停止旧 API 和 worker，使用同版本 app-init 将业务 schema 2 升至 3，再启动 v0.2.0 的各 Python 服务。回退 v0.1.0 时应使用迁移前的数据库恢复点。生产容量、会员产品和真实扣费按各自业务验收。
 
