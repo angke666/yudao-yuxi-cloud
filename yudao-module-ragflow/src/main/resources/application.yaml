@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ragflow-server
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+  config:
+    import: optional:nacos:${spring.application.name}.yaml
+  servlet:
+    multipart:
+      max-file-size: 16MB
+      max-request-size: 17MB
+server:
+  port: 48115
+knife4j:
+  enable: true
+yudao:
+  info:
+    version: 1.0.0
+    base-package: cn.iocoder.yudao.module.ragflow
+  web:
+    admin-ui:
+      url: ${YUDAO_ADMIN_UI_URL:http://localhost:80}
+  security:
+    mock-enable: false
+  swagger:
+    title: RAGFlow 工作台
+    description: 租户知识与会话接口
+    version: ${yudao.info.version}
+  ragflow:
+    base-url: ${RAGFLOW_BASE_URL:http://localhost:9380}
+    # 在部署配置中按租户绑定 API Key、知识库和允许使用的助手。
+    tenants: {}

@@ -58,3 +58,7 @@ application-my.yaml
 /output
 /.playwright-cli
 /.playwright-mcp
+
+# Python acceptance scripts
+__pycache__/
+*.pyc

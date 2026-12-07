@@ -1,0 +1,46 @@
+# 加入 ragflow-server 的外部 Spring 配置。将示例租户编号换成芋道实际编号。
+spring:
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR}
+      discovery:
+        namespace: ${NACOS_NAMESPACE:public}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+  datasource:
+    dynamic:
+      primary: master
+      datasource:
+        master:
+          url: ${YUDAO_JDBC_URL}
+          username: ${YUDAO_DB_USER}
+          password: ${YUDAO_DB_PASSWORD}
+          driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${YUDAO_REDIS_HOST}
+      port: ${YUDAO_REDIS_PORT:6379}
+      password: ${YUDAO_REDIS_PASSWORD:}
+yudao:
+  ragflow:
+    base-url: ${RAGFLOW_BASE_URL}
+    tenants:
+      81001:
+        api-key: ${RAGFLOW_TENANT_81001_KEY}
+        # 可选。官方画布的资源选择器只列出该租户在服务端授权的记录。
+        memory-ids: []
+        mcp-ids: []
+        compilation-group-ids: []
+        dataset-id: ${RAGFLOW_TENANT_81001_DATASET}
+        # 空列表即可在芋道原生工作台新建工作流。已有已发布的工作流可按下方格式导入。
+        assistants: {}
+        # assistants:
+        #   guide:
+        #     name: 办事助手
+        #     agent-id: ${RAGFLOW_TENANT_81001_AGENT}
+        # 可选。业务查询端须核验调用凭据、business_subject 及具体记录的访问权。
+        # tools:
+        #   ticket:
+        #     name: 工单查询
+        #     url: https://business.example.org/service/ticket
+        #     query-parameter: ticket
+        #     bearer-token: ${RAGFLOW_TENANT_81001_TICKET_TOKEN}

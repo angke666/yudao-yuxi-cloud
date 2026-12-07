@@ -1,0 +1,247 @@
+{
+  "components": {
+    "begin": {
+      "upstream": [],
+      "downstream": [
+        "Loop:Twice"
+      ],
+      "obj": {
+        "component_name": "Begin",
+        "params": {
+          "mode": "conversational",
+          "inputs": {
+            "business_subject": {
+              "name": "business_subject",
+              "type": "line",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "Loop:Twice": {
+      "upstream": [
+        "begin"
+      ],
+      "downstream": [
+        "Message:Done"
+      ],
+      "obj": {
+        "component_name": "Loop",
+        "params": {
+          "maximum_loop_count": 2,
+          "loop_variables": [
+            {
+              "variable": "count",
+              "input_mode": "constant",
+              "value": 0,
+              "type": "number"
+            }
+          ],
+          "loop_termination_condition": [
+            {
+              "variable": "count",
+              "operator": "≥",
+              "value": 50,
+              "input_mode": "constant"
+            }
+          ],
+          "logical_operator": "and",
+          "outputs": {
+            "count": {
+              "type": "number",
+              "value": ""
+            }
+          }
+        }
+      }
+    },
+    "LoopItem:Start": {
+      "upstream": [],
+      "downstream": [
+        "Message:Round"
+      ],
+      "parent_id": "Loop:Twice",
+      "obj": {
+        "component_name": "LoopItem",
+        "params": {}
+      }
+    },
+    "Message:Round": {
+      "upstream": [
+        "LoopItem:Start"
+      ],
+      "downstream": [],
+      "parent_id": "Loop:Twice",
+      "obj": {
+        "component_name": "Message",
+        "params": {
+          "content": [
+            "核验一步。"
+          ]
+        }
+      }
+    },
+    "Message:Done": {
+      "upstream": [
+        "Loop:Twice"
+      ],
+      "downstream": [],
+      "obj": {
+        "component_name": "Message",
+        "params": {
+          "content": [
+            "完成受理：{sys.query}"
+          ]
+        }
+      }
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "begin",
+        "type": "beginNode",
+        "position": {
+          "x": 0,
+          "y": 165
+        },
+        "data": {
+          "label": "Begin",
+          "name": "开始",
+          "form": {
+            "mode": "conversational",
+            "inputs": {
+              "business_subject": {
+                "name": "business_subject",
+                "type": "line",
+                "optional": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "Loop:Twice",
+        "type": "loopNode",
+        "position": {
+          "x": 530,
+          "y": 165
+        },
+        "width": 490,
+        "height": 260,
+        "style": {
+          "width": 490,
+          "height": 260
+        },
+        "data": {
+          "label": "Loop",
+          "name": "两次核验",
+          "form": {
+            "maximum_loop_count": 2,
+            "loop_variables": [
+              {
+                "variable": "count",
+                "input_mode": "constant",
+                "value": 0,
+                "type": "number"
+              }
+            ],
+            "loop_termination_condition": [
+              {
+                "variable": "count",
+                "operator": "≥",
+                "value": 50,
+                "input_mode": "constant"
+              }
+            ],
+            "logical_operator": "and",
+            "outputs": {
+              "count": {
+                "type": "number",
+                "value": ""
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "LoopItem:Start",
+        "type": "loopStartNode",
+        "position": {
+          "x": 45,
+          "y": 68
+        },
+        "parentId": "Loop:Twice",
+        "extent": "parent",
+        "data": {
+          "label": "LoopItem",
+          "name": "循环开始",
+          "form": {}
+        }
+      },
+      {
+        "id": "Message:Round",
+        "type": "messageNode",
+        "position": {
+          "x": 255,
+          "y": 78
+        },
+        "parentId": "Loop:Twice",
+        "extent": "parent",
+        "data": {
+          "label": "Message",
+          "name": "循环回执",
+          "form": {
+            "content": [
+              "核验一步。"
+            ]
+          }
+        }
+      },
+      {
+        "id": "Message:Done",
+        "type": "messageNode",
+        "position": {
+          "x": 1090,
+          "y": 165
+        },
+        "data": {
+          "label": "Message",
+          "name": "完成",
+          "form": {
+            "content": [
+              "完成受理：{sys.query}"
+            ]
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-begin-Loop:Twice",
+        "source": "begin",
+        "target": "Loop:Twice",
+        "sourceHandle": "start",
+        "targetHandle": "end",
+        "type": "buttonEdge"
+      },
+      {
+        "id": "edge-LoopItem:Start-Message:Round",
+        "source": "LoopItem:Start",
+        "target": "Message:Round",
+        "sourceHandle": "start",
+        "targetHandle": "end",
+        "type": "buttonEdge"
+      },
+      {
+        "id": "edge-Loop:Twice-Message:Done",
+        "source": "Loop:Twice",
+        "target": "Message:Done",
+        "sourceHandle": "start",
+        "targetHandle": "end",
+        "type": "buttonEdge"
+      }
+    ]
+  }
+}
